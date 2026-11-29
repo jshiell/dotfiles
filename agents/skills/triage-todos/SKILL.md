@@ -1,0 +1,30 @@
+---
+name: triage-todos
+description: Clear small todo items in parallel — plan, approve once, implement in worktrees, merge
+disable-model-invocation: true
+---
+Clear the small, independent open items in `docs/todo.md` (untracked: edit it in the main checkout,
+never commit it). Stop and ask only at the approval and the stops below.
+
+1. **Triage.** Read `docs/todo.md`. An item is a candidate when it is small, touches no file another
+   candidate touches, and needs no design decision. List the rest with the question each needs.
+2. **Plan.** Per candidate, write `docs/plans/<n>-<slug>.md` (numbers assigned in order up front) as
+   numbered TDD increments, naming the todo item. Run `/review-plan` on each in parallel; fold accepted
+   findings. Done when every plan has a review with no open critical finding.
+3. **Approve.** Show one table: item, plan, increments, files touched, reviewer verdict, plus the
+   skipped items and their questions. Wait for approval; drop any plan the user rejects.
+4. **Implement.** Add `.worktrees/` to `.git/info/exclude` if absent. Per approved plan, from main:
+   `git worktree add .worktrees/<slug> -b todo-<slug>`. Dispatch one `implementation` agent (Sonnet)
+   per worktree, at most 3 at a time, giving it the worktree's absolute path as its only working
+   directory. Each follows `implement-plan` there, runs smoke and the tests it touched (not the full
+   suite), commits with `git -c commit.gpgsign=false commit`, and reports a 3-line summary.
+5. **Audit.** Run `/audit-commits` per branch. Fix findings test-first on that branch; two rounds,
+   then drop the branch.
+6. **Merge, one branch at a time,** smallest first: rebase onto main, run the full gate (the `verify`
+   skill), sign the branch's commits, then `git merge --ff-only`, `git worktree remove
+   .worktrees/<slug>` and `git branch -d todo-<slug>`. Tick its item in `docs/todo.md`. A branch that
+   goes red or conflicts is dropped, not forced; keep its worktree for the user.
+7. **Report:** a table of item, plan, branch, commits, tests added, gate, audit, merged or dropped
+   (with why), then the skipped items and their questions.
+
+**Stops:** no candidates; a signing failure; main's gate red before the first merge.
