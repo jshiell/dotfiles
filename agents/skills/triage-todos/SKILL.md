@@ -13,7 +13,9 @@ never commit it). Stop and ask only at the approval and the stops below.
    findings. Done when every plan has a review with no open critical finding.
 3. **Approve.** Show one table: item, plan, increments, files touched, reviewer verdict, plus the
    skipped items and their questions. Wait for approval; drop any plan the user rejects.
-4. **Implement.** Add `.worktrees/` to `.git/info/exclude` if absent. Per approved plan, from main:
+4. **Implement.** Worktrees live only at `<repo>/.worktrees/<slug>`, where `<repo>` is the main
+   checkout's root; use that path rather than the Agent tool's worktree isolation. Add `.worktrees/` to
+   `.git/info/exclude` if absent. Per approved plan, from main in `<repo>`:
    `git worktree add .worktrees/<slug> -b todo-<slug>`. Dispatch one `implementation` agent (Sonnet)
    per worktree, at most 3 at a time, giving it the worktree's absolute path as its only working
    directory. Each follows `implement-plan` there, runs smoke and the tests it touched (not the full
