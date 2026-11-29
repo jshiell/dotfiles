@@ -1,0 +1,23 @@
+---
+name: ship-plan
+description: Ship an approved plan — implement, audit, fix, and fast-forward main
+disable-model-invocation: true
+---
+Ship plan $ARGUMENTS: take it from approved to merged on main. Stop and ask only at the stops below.
+
+1. **Start clean.** Resolve the plan (plan N is `docs/plans/N.md` or `docs/plans/N-*.md`). Stop if the
+   working tree has changes. From main, create branch `plan-<n>-<slug>`.
+2. **Implement.** Follow the `implement-plan` skill to the end, including its audit.
+3. **Fix.** For each audit finding that is drift or a defect: write a failing test, fix, commit. Record
+   each justified deviation in the plan's `## Deviations` section, naming the commit. Re-run
+   `/audit-commits`. Done when the audit reports every item done or agreed-deviated. Two fix rounds,
+   then stop.
+4. **Verify.** Run the `verify` skill. Done when the gate is green.
+5. **Sign.** `git log --show-signature main..HEAD`; sign any unsigned commit, per the signing rule in
+   your instructions. Done when every commit on the branch shows a good signature.
+6. **Merge.** Rebase onto main; if main moved, re-run step 4. Then `git switch main`,
+   `git merge --ff-only <branch>`, `git branch -d <branch>`.
+7. **Report:** plan, commit count, test count, audit verdict, deviations recorded, new main HEAD.
+
+**Stops:** dirty tree at start; a finding that needs a design decision; findings left after two fix
+rounds; a red gate you cannot fix test-first; a signing failure; a rebase conflict.
