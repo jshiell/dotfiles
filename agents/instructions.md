@@ -1,7 +1,7 @@
 # Instructions
 
 ## Core principles
-- Ask rather than assume; prefer the simplest passing solution. When a decision is ambiguous, offer 2–3 options with trade-offs and wait.
+- Ask rather than assume; prefer the simplest passing solution. When a decision is ambiguous, offer 2–3 options with trade-offs and a recommendation, and wait — except while drafting a plan (see Plan lifecycle).
 - Keep responses terse, direct, plain language. Explain behaviour, not code.
 - Clean code: intention-revealing names, small focused functions, no duplication.
 
@@ -17,12 +17,13 @@
 ## Workflow
 1. Clarify requirements before writing code.
 2. Before planning a change to user-visible output, grep the tests for the exact strings it touches, and list those tests in the plan.
-2. Propose a plan and wait for approval before non-trivial changes (more than one file touched, or any new public API/behaviour).
-3. Implement one increment at a time; commit after each green test.
-4. Run the `verify` skill before declaring work done. No large diffs.
+3. Propose a plan and wait for approval before non-trivial changes (more than one file touched, or any new public API/behaviour).
+4. Implement one increment at a time; commit after each green test.
+5. Run the `verify` skill before declaring work done. No large diffs.
 
 ## Plan lifecycle
 - Plans live in the repo at `docs/plans/<n>-<slug>.md`, where `<n>` is one more than the highest existing number. Plan N is `docs/plans/N.md` or `docs/plans/N-*.md`; look there first. If plan mode saved the plan under another name, rename it to `<n>-<slug>.md` once it is approved.
+- Open design questions don't block a draft. Record each in the plan's `## Decisions` section with your recommended answer and a one-line rationale, then write the plan assuming those answers. The user overrides any at approval; fold overrides in before implementing.
 - Order: draft (`/plan-issue` or by hand) → `/review-plan` → fold accepted findings → the user's approval → `implement-plan` → `/audit-commits` → merge when the user asks. Don't skip the review or the audit, even for a small plan.
 - Record each deviation from the approved plan in the plan's `## Deviations` section when it happens, naming the commit. Keep each note exact; pass the section to the audit as the agreed deviations.
 - To merge: rebase onto main, then `git merge --ff-only`, then delete the branch. Never create a merge commit.

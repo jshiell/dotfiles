@@ -15,8 +15,8 @@ all the way to main. Stop and ask only at the approval and the stops below.
    exists at the call site.
 3. **Review.** Run `/review-plan` on it and fold every accepted critical and major finding. Repeat until
    no critical finding is open; three rounds, then stop.
-4. **Approve.** Show the plan summary, the reviewer verdict, and each open design question with your
-   recommended answer and a one-line rationale. Wait for approval; fold any answers into the plan.
+4. **Approve.** Show the plan summary, the reviewer verdict and the `## Decisions` section. Wait for
+   approval; fold any overrides into the plan.
 5. **Ship.** Follow `~/.claude/skills/ship-plan/SKILL.md` for this plan, every step through its report.
 6. **Tick** the item in `docs/todo.md`.
 
