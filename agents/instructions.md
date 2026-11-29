@@ -11,6 +11,8 @@
 - Never skip tests. Never modify passing tests to make new code compile.
 - One test, one implementation, one commit per increment.
 - In a plan, mark a cycle as a guard (not red) when an earlier cycle's implementation already covers it.
+- When planning a multi-commit change, keep the full suite green at every commit. If a guard or test would fail until later commits land, parametrise it (e.g. per page or module) so each commit passes on its own.
+- Before assuming an object (e.g. a Context or runner) exists in a code path, check the call site.
 
 ## Workflow
 1. Clarify requirements before writing code.
@@ -18,6 +20,12 @@
 2. Propose a plan and wait for approval before non-trivial changes (more than one file touched, or any new public API/behaviour).
 3. Implement one increment at a time; commit after each green test.
 4. Run the `verify` skill before declaring work done. No large diffs.
+
+## Plan lifecycle
+- Plans live in the repo at `docs/plans/<n>-<slug>.md`, where `<n>` is one more than the highest existing number. Plan N is `docs/plans/N.md` or `docs/plans/N-*.md`; look there first. If plan mode saved the plan under another name, rename it to `<n>-<slug>.md` once it is approved.
+- Order: draft (`/plan-issue` or by hand) → `/review-plan` → fold accepted findings → the user's approval → `implement-plan` → `/audit-commits` → merge when the user asks. Don't skip the review or the audit, even for a small plan.
+- Record each deviation from the approved plan in the plan's `## Deviations` section when it happens, naming the commit. Keep each note exact; pass the section to the audit as the agreed deviations.
+- To merge: rebase onto main, then `git merge --ff-only`, then delete the branch. Never create a merge commit.
 
 ## Claims and Verification
 - Never assert that a platform API, config option, or behavior works a certain way without verifying it first (decompile the jar, read the source, or run a spike). If verification isn't possible, label the statement explicitly as an unverified assumption.

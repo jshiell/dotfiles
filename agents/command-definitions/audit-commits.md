@@ -28,11 +28,11 @@ repair, and it must leave the working tree unchanged.<!--/only-->
 
 Supply what you know:
 
-<!--only:claude-->- the plan (an absolute path — `~/.claude/plans/…` or a repo document). If you do not know which plan,
+<!--only:claude-->- the plan (an absolute path, usually the repo's `docs/plans/…`). If you do not know which plan,
   say so and let it resolve; do not guess, because auditing against the wrong plan produces confident
-  nonsense.<!--/only--><!--only:opencode-->- the plan (an absolute path to a repo document, or wherever plans are kept in this project). If you do
+  nonsense.<!--/only--><!--only:opencode-->- the plan (an absolute path, usually the repo's `docs/plans/…`). If you do
   not know which plan, say so and let it resolve; do not guess, because auditing against the wrong plan
-  produces confident nonsense.<!--/only--><!--only:codex-->- the plan (an absolute path to a repo document, or wherever plans are kept in this project). If you do
+  produces confident nonsense.<!--/only--><!--only:codex-->- the plan (an absolute path, usually the repo's `docs/plans/…`). If you do
   not know which plan, say so and let it resolve; do not guess, because auditing against the wrong plan
   produces confident nonsense.<!--/only-->
 - the commit range, if it is not simply `@{upstream}..HEAD`

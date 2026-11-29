@@ -77,13 +77,11 @@ verdict, stay yours.
 
 ## Establish the two sides
 
-**The plan.** If your caller supplies a path, use it. Otherwise resolve it: <!--only:claude-->look in
-`~/.claude/plans/` for the plan matching this branch's work (match on the feature, issue number, or
-files touched), and in the repo for a plan document, design note, or the referenced issue.<!--/only--><!--only:opencode-->look for the plan matching
-this branch's work (match on the feature, issue number, or files touched) in the repo, or ask your
-caller where it lives.<!--/only--><!--only:codex-->look for the plan matching
-this branch's work (match on the feature, issue number, or files touched) in the repo, or ask your
-caller where it lives.<!--/only--> If you
+**The plan.** If your caller supplies a path, use it. Otherwise resolve it: look in the repo's
+`docs/plans/` for the plan matching this branch's work (match on the feature, plan or issue number, or
+files touched; plan N is `N.md` or `N-*.md`). Failing that, look for another plan document, design note,
+or the referenced issue in the repo<!--only:claude-->, or in `~/.claude/plans/`<!--/only-->, or ask your
+caller where it lives. If you
 find more than one candidate, name them and ask which — auditing against the wrong plan produces
 confident nonsense. If you find none, say so and stop; there is nothing to audit against.
 

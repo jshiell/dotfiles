@@ -21,18 +21,18 @@ Review a plan before any implementation starts.
 **Target:** $ARGUMENTS
 
 <!--only:claude-->If no target was given, review the plan for the work in this conversation — the plan you or the user
-most recently drafted here, or the most relevant file in `~/.claude/plans/`. If several plans could be
+most recently drafted here, or the most relevant file in the repo's `docs/plans/`. If several plans could be
 meant, name the candidates and ask which rather than guessing.
 
 Delegate to the `plan-reviewer` agent via the Agent tool (`subagent_type: "plan-reviewer"`,
 `model: "opus"` for a substantial plan, otherwise its own default). `plan-reviewer` cannot search the
 filesystem — it has `Read` but no `Grep`/`Glob`/`Bash` — so give it:<!--/only--><!--only:opencode-->If no target was given, review the plan for the work in this conversation — the plan you or the user
-most recently drafted here, or the most relevant plan file in the repo. If several plans could be
+most recently drafted here, or the most relevant file in the repo's `docs/plans/`. If several plans could be
 meant, name the candidates and ask which rather than guessing.
 
 Delegate to the `plan-reviewer` agent via the task tool (`subagent_type: "plan-reviewer"`).
 `plan-reviewer` cannot search the filesystem — it has `read` but no `grep`/`glob`/`bash` — so give it:<!--/only--><!--only:codex-->If no target was given, review the plan for the work in this conversation — the plan you or the user
-most recently drafted here, or the most relevant plan file in the repo. If several plans could be
+most recently drafted here, or the most relevant file in the repo's `docs/plans/`. If several plans could be
 meant, name the candidates and ask which rather than guessing.
 
 Delegate to the `plan-reviewer` agent via natural-language delegation ("spawn a subagent to review the
