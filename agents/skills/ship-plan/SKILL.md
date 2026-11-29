@@ -5,8 +5,9 @@ disable-model-invocation: true
 ---
 Ship plan $ARGUMENTS: take it from approved to merged on main. Stop and ask only at the stops below.
 
-1. **Start clean.** Resolve the plan (plan N is `docs/plans/N.md` or `docs/plans/N-*.md`). Stop if the
-   working tree has changes. From main, create branch `plan-<n>-<slug>`.
+1. **Start clean.** Resolve the plan (plan N is `docs/plans/N.md` or `docs/plans/N-*.md`). Stop if a
+   tracked file has changes (`git status --porcelain --untracked-files=no`). From main, create branch
+   `plan-<n>-<slug>`; if the plan file is untracked, commit it there first.
 2. **Implement.** Follow the `implement-plan` skill to the end, including its audit.
 3. **Fix.** For each audit finding that is drift or a defect: write a failing test, fix, commit. Record
    each justified deviation in the plan's `## Deviations` section, naming the commit. Re-run
@@ -19,5 +20,5 @@ Ship plan $ARGUMENTS: take it from approved to merged on main. Stop and ask only
    `git merge --ff-only <branch>`, `git branch -d <branch>`.
 7. **Report:** plan, commit count, test count, audit verdict, deviations recorded, new main HEAD.
 
-**Stops:** dirty tree at start; a finding that needs a design decision; findings left after two fix
+**Stops:** tracked changes at start; a finding that needs a design decision; findings left after two fix
 rounds; a red gate you cannot fix test-first; a signing failure; a rebase conflict.
