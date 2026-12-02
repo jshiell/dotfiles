@@ -1,5 +1,16 @@
 DOTFILES := $(shell pwd)
 
+# Git has no OS-conditional include, so ~/.gitconfig.os is linked to the file for this OS.
+# Left empty on an unsupported OS; the link recipe reports it so other targets keep working.
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Darwin)
+OS_GITCONFIG := gitconfig.macos
+else ifeq ($(UNAME_S),Linux)
+OS_GITCONFIG := gitconfig.linux
+else
+OS_GITCONFIG :=
+endif
+
 NONO_PROFILE_DIR := $(HOME)/.config/nono/profiles
 NONO_PROFILES := $(notdir $(wildcard $(DOTFILES)/nono/profiles/*))
 
@@ -36,6 +47,7 @@ SKILLS := $(notdir $(wildcard $(DOTFILES)/agents/skills/*))
 LINKS := \
 	$(HOME)/.curlrc \
 	$(HOME)/.gitconfig \
+	$(HOME)/.gitconfig.os \
 	$(HOME)/.vim \
 	$(HOME)/.vimrc \
 	$(HOME)/.zshrc \
@@ -109,6 +121,10 @@ $(HOME)/.curlrc:
 
 $(HOME)/.gitconfig:
 	ln -sfn $(DOTFILES)/gitconfig $@
+
+$(HOME)/.gitconfig.os:
+	@test -n "$(OS_GITCONFIG)" || { echo "Unsupported OS: $(UNAME_S)" >&2; exit 1; }
+	ln -sfn $(DOTFILES)/$(OS_GITCONFIG) $@
 	
 $(HOME)/.vim:
 	ln -sfn $(DOTFILES)/vim $@
