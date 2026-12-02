@@ -18,6 +18,14 @@ make install
 
 `make status` shows the current state of all managed symlinks. `make uninstall` removes them.
 
+### Git
+
+`~/.gitconfig` symlinks to `gitconfig`, which ends with `[include] path = ~/.gitconfig.os`. `make install` links `~/.gitconfig.os` to `gitconfig.macos` or `gitconfig.linux` according to `uname -s`; each holds the signing key for that OS, and the macOS one also sets `gpg.ssh.program` to 1Password's `op-ssh-sign`. Run `make install` on every machine after pulling this change, or commit signing loses its key. On an unsupported OS the link step fails with `Unsupported OS`.
+
+An existing `~/.gitconfig.os` is treated as up to date, so after changing which file an OS maps to, `rm ~/.gitconfig.os` and re-run `make install`.
+
+On Linux no `gpg.ssh.program` is set, so git signs with `ssh-keygen` and needs an `ssh-agent` (`SSH_AUTH_SOCK`) that holds the Linux signing key.
+
 ### Shell (Zsh)
 
 `~/.zshrc` symlinks to `zsh/zshrc`, which resolves its own location through symlinks and then sources every `*.zsh` file in the same directory alphabetically. Each file is responsible for a single tool or concern:
