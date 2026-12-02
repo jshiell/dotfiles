@@ -9,12 +9,17 @@
     "include": ["java_runtime"]
   },
   "filesystem": {
-    "allow_file": [
-      "$HOME/dotfiles/gitconfig"
+    "read_file": [
+      "$HOME/dotfiles/gitconfig",
+      "$HOME/.gitconfig.os",
+      "$HOME/dotfiles/gitconfig.macos",
+      "$HOME/dotfiles/gitconfig.linux",
+      "$HOME/dotfiles/allowed_signers",
+      "$HOME/.ssh/allowed_signers"
     ],
     "read": [
-        "$HOME/.config/ccstatusline",
-        "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t"
+      "$HOME/.config/ccstatusline",
+      "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t"
     ],
     "allow": [
       "$HOME/.config/gh",
@@ -31,6 +36,8 @@
       "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
     ],
     "bypass_protection": [
+      "$HOME/.gitconfig.os",
+      "$HOME/.ssh/allowed_signers",
       "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t",
       "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
     ],

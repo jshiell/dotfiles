@@ -9,13 +9,18 @@
     "include": ["java_runtime"]
   },
   "filesystem": {
-    "allow_file": [
-      "$HOME/dotfiles/gitconfig"
+    "read_file": [
+      "$HOME/dotfiles/gitconfig",
+      "$HOME/.gitconfig.os",
+      "$HOME/dotfiles/gitconfig.macos",
+      "$HOME/dotfiles/gitconfig.linux",
+      "$HOME/dotfiles/allowed_signers",
+      "$HOME/.ssh/allowed_signers"
     ],
     "read": [
-        "$HOME/.config/ccstatusline",
-        "$HOME/.config/gh/config.yml",
-        "$HOME/.ssh"
+      "$HOME/.config/ccstatusline",
+      "$HOME/.config/gh/config.yml",
+      "$HOME/.ssh"
     ],
     "allow": [
       "$HOME/.cache/ms-playwright",
@@ -27,6 +32,10 @@
       "$HOME/.m2",
       "$HOME/.harness",
       "$HOME/dotfiles/agents"
+    ],
+    "bypass_protection": [
+      "$HOME/.gitconfig.os",
+      "$HOME/.ssh/allowed_signers"
     ],
     "suppress_save_prompt": [
       "$HOME"
