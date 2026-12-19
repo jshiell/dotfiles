@@ -26,9 +26,23 @@ An existing `~/.gitconfig.os` is treated as up to date, so after changing which 
 
 On Linux no `gpg.ssh.program` is set, so git signs with `ssh-keygen` and needs an `ssh-agent` (`SSH_AUTH_SOCK`) that holds the Linux signing key.
 
+### Where agents can start
+
+An agent can write to the folder it starts in, so `claude` and `opencode` only start in `~/Projects` and below. To use other folders, set them in `~/.zshrc.local`. This replaces the default:
+
+```
+AGENT_START_DIRS=("$HOME/Projects" "$HOME/work")
+```
+
+Use absolute paths, as others are ignored. Do not list a folder that sits inside one agents can write to, because an agent could swap it for a link to somewhere else.
+
+For a one-off exception that keeps the sandbox, run `AGENT_START_DIRS=$PWD claude`.
+
+To let an agent work on this repo, give it a clone under `~/Projects`. Clone from GitHub or with `--no-hardlinks`, as a plain local clone shares files with the original's `.git`. Then fetch the clone's branch into `~/dotfiles` and review the diff there, not in the clone, whose git settings an agent can edit.
+
 ### Docker for sandboxed agents (Linux)
 
-`agent-docker/setup.sh` sets up a rootless Docker daemon under its own user, `agentdocker`. The `claude-code-sandbox` nono profile lets Claude reach that daemon's socket and nothing else of Docker's. Agents can edit files in this repo, so never run the script from here with `sudo`. Copy it, read the copy, then run the copy:
+`agent-docker/setup.sh` sets up a rootless Docker daemon under its own user, `agentdocker`. The `claude-code-sandbox` nono profile lets Claude reach that daemon's socket and nothing else of Docker's. Agents cannot normally start in `agent-docker`, but do not rely on that for something root runs: never run the script from here with `sudo`. Copy it, read the copy, then run the copy:
 
 ```
 sudo install -o root -g root -m 0700 ~/dotfiles/agent-docker/setup.sh /root/agent-docker-setup.sh
@@ -71,6 +85,7 @@ The second command shows its logs.
 | `editor.zsh` | Sets `$EDITOR` |
 | `gpg.zsh` | Sets `GPG_TTY` for pinentry |
 | `mise.zsh` | [mise](https://mise.jdx.dev/) polyglot version manager |
+| `nono.zsh` | Runs `claude` and `opencode` in a [nono](https://github.com/nolabs-ai/nono) sandbox, only from allowed folders |
 | `rustup.zsh` | Cargo `bin` path |
 | `starship.zsh` | [Starship](https://starship.rs/) prompt init |
 | `znap.zsh` | [Znap](https://github.com/marlonrichert/zsh-snap) plugin manager; loads ohmyzsh plugins and zsh-syntax-highlighting |
