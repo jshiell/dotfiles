@@ -6,7 +6,7 @@ opencode() {
         return 1
     fi
 
-    # start in a sandbox, if nono is available
+    # only ever start in a sandbox
     if nono --version &>/dev/null; then
         nono run --profile "$NONO_OPENCODE_PROFILE" \
             --allow-cwd \
@@ -14,8 +14,9 @@ opencode() {
             --allow "$HOME/.agents/skills" \
             -- opencode "$@"
     else
-        echo "WARNING: nono is not available, running opencode without sandbox"
-        command opencode "$@"
+        echo "nono is not available, refusing to run opencode without a sandbox" >&2
+        echo "To run it unsandboxed anyway: command opencode" >&2
+        return 1
     fi
 }
 
@@ -27,13 +28,14 @@ claude() {
         return 1
     fi
 
-    # start in a sandbox, if nono is available
+    # only ever start in a sandbox
     if nono --version &>/dev/null; then
         HERDR_AGENT=claude nono run --profile "$NONO_CLAUDE_PROFILE" \
             --allow-cwd \
             -- claude "$@"
     else
-        echo "WARNING: nono is not available, running claude without sandbox"
-        command claude "$@"
+        echo "nono is not available, refusing to run claude without a sandbox" >&2
+        echo "To run it unsandboxed anyway: command claude" >&2
+        return 1
     fi
 }
