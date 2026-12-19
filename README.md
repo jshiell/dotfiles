@@ -26,6 +26,33 @@ An existing `~/.gitconfig.os` is treated as up to date, so after changing which 
 
 On Linux no `gpg.ssh.program` is set, so git signs with `ssh-keygen` and needs an `ssh-agent` (`SSH_AUTH_SOCK`) that holds the Linux signing key.
 
+### Docker for sandboxed agents (Linux)
+
+`agent-docker/setup.sh` sets up a rootless Docker daemon under its own user, `agentdocker`. The `claude-code-sandbox` nono profile lets Claude reach that daemon's socket and nothing else of Docker's. Agents can edit files in this repo, so never run the script from here with `sudo`. Copy it, read the copy, then run the copy:
+
+```
+sudo install -o root -g root -m 0700 ~/dotfiles/agent-docker/setup.sh /root/agent-docker-setup.sh
+sudo less /root/agent-docker-setup.sh
+sudo /root/agent-docker-setup.sh
+```
+
+Reboot afterwards so that running sessions pick up the new group.
+
+- Containers cannot mount project folders or anything else private to your user. Use `docker cp` or build an image instead.
+- Published ports default to `127.0.0.1`, but an agent can override that, including with `--net=host`.
+- All sessions share the daemon and can see each other's containers. `docker login` in a sandbox stores credentials where every Claude session can read them.
+- Do not use this socket from an unsandboxed shell: agents control the daemon, so it is not trusted.
+- If you suspect tampering, remove the `agentdocker` user and set it up again. Re-running the script is not enough. Removal steps are in `docs/plans/2-sandboxed-docker.md`.
+
+Run `docker system prune` from a sandboxed session to reclaim disk space. Restart the daemon after upgrading Docker, as package upgrades do not:
+
+```
+sudo -u agentdocker env XDG_RUNTIME_DIR=/run/user/$(id -u agentdocker) systemctl --user restart docker
+sudo journalctl _UID=$(id -u agentdocker)
+```
+
+The second command shows its logs.
+
 ### Shell (Zsh)
 
 `~/.zshrc` symlinks to `zsh/zshrc`, which resolves its own location through symlinks and then sources every `*.zsh` file in the same directory alphabetically. Each file is responsible for a single tool or concern:
