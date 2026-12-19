@@ -1,3 +1,22 @@
+# A session can write to the folder it starts in, so only start where that is safe:
+# never in folders holding the sandbox profiles, SSH keys or tools on the PATH.
+_agent_may_start_here() {
+    local -a allowed_dirs=($AGENT_START_DIRS)
+    (( $#allowed_dirs )) || allowed_dirs=("$HOME/Projects")
+
+    # The real folder, not $PWD: a symlink we came through may have changed since.
+    local here dir
+    here=$(builtin pwd -P) || return 1
+    for dir in "${allowed_dirs[@]}"; do
+        [[ $dir == /* ]] || continue # a relative entry would match wherever we are
+        [[ $here == "${dir:A}" || $here == "${dir:A}"/* ]] && return 0
+    done
+
+    echo "Refusing to start an agent in $here" >&2
+    echo "Agents may only start under: ${(j:, :)allowed_dirs}" >&2
+    return 1
+}
+
 opencode() {
     NONO_OPENCODE_PROFILE=${NONO_OPENCODE_PROFILE:-nolabs-ai/opencode}
 
@@ -5,6 +24,8 @@ opencode() {
         echo "opencode is not installed" >&2
         return 1
     fi
+
+    _agent_may_start_here || return 1
 
     # only ever start in a sandbox
     if nono --version &>/dev/null; then
@@ -27,6 +48,8 @@ claude() {
         echo "claude is not installed" >&2
         return 1
     fi
+
+    _agent_may_start_here || return 1
 
     # only ever start in a sandbox
     if nono --version &>/dev/null; then
