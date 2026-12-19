@@ -36,7 +36,14 @@ sudo less /root/agent-docker-setup.sh
 sudo /root/agent-docker-setup.sh
 ```
 
-Reboot afterwards so that running sessions pick up the new group.
+Then turn off the root Docker daemon and leave the `docker` group, since access to that daemon is equivalent to root. The second command reports an error if you were never in the group, which is harmless:
+
+```
+sudo systemctl disable --now docker.socket docker.service containerd.service
+sudo gpasswd -d "$USER" docker
+```
+
+Reboot afterwards so that running sessions pick up the group changes.
 
 - Containers cannot mount project folders or anything else private to your user. Use `docker cp` or build an image instead.
 - Published ports default to `127.0.0.1`, but an agent can override that, including with `--net=host`.
