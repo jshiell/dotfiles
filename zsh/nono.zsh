@@ -1,7 +1,7 @@
 opencode() {
     NONO_OPENCODE_PROFILE=${NONO_OPENCODE_PROFILE:-nolabs-ai/opencode}
 
-    if ! command opencode --version &>/dev/null; then
+    if ! whence -p opencode &>/dev/null; then
         echo "opencode is not installed" >&2
         return 1
     fi
@@ -10,7 +10,7 @@ opencode() {
     if nono --version &>/dev/null; then
         nono run --profile "$NONO_OPENCODE_PROFILE" \
             --allow-cwd \
-            --allow "$HOME/.local/share/mise" \
+            --read "$HOME/.local/share/mise" \
             --allow "$HOME/.agents/skills" \
             -- opencode "$@"
     else
@@ -22,7 +22,7 @@ opencode() {
 claude() {
     NONO_CLAUDE_PROFILE=${NONO_CLAUDE_PROFILE:-claude-code-local}
 
-    if ! command claude --version &>/dev/null; then
+    if ! whence -p claude &>/dev/null; then
         echo "claude is not installed" >&2
         return 1
     fi
