@@ -11,6 +11,12 @@
   "linux": {
     "af_unix_mediation": "pathname"
   },
+  "environment": {
+    "set_vars": {
+      "DOCKER_HOST": "unix:///srv/agent-docker/docker.sock",
+      "DOCKER_CONFIG": "$HOME/.claude/tmp/docker"
+    }
+  },
   "filesystem": {
     "read_file": [
       "$HOME/dotfiles/gitconfig",
@@ -25,10 +31,12 @@
     "read": [
       "$HOME/.config/ccstatusline",
       "$HOME/.config/gh/config.yml",
-      "$HOME/.local/share/mise"
+      "$HOME/.local/share/mise",
+      "/usr/libexec/docker/cli-plugins"
     ],
     "unix_socket_dir": [
-      "$HOME/.ssh/agent"
+      "$HOME/.ssh/agent",
+      "/srv/agent-docker"
     ],
     "unix_socket_subtree_bind": [
       "$HOME/.claude/tmp/claude-$UID"
