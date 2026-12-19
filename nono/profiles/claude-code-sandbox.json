@@ -8,6 +8,9 @@
   "groups": {
     "include": ["java_runtime"]
   },
+  "linux": {
+    "af_unix_mediation": "pathname"
+  },
   "filesystem": {
     "read_file": [
       "$HOME/dotfiles/gitconfig",
@@ -15,18 +18,25 @@
       "$HOME/dotfiles/gitconfig.macos",
       "$HOME/dotfiles/gitconfig.linux",
       "$HOME/dotfiles/allowed_signers",
-      "$HOME/.ssh/allowed_signers"
+      "$HOME/.ssh/allowed_signers",
+      "$HOME/.ssh/known_hosts",
+      "$HOME/.ssh/config"
     ],
     "read": [
       "$HOME/.config/ccstatusline",
       "$HOME/.config/gh/config.yml",
-      "$HOME/.ssh"
+      "$HOME/.local/share/mise"
+    ],
+    "unix_socket_dir": [
+      "$HOME/.ssh/agent"
+    ],
+    "unix_socket_subtree_bind": [
+      "$HOME/.claude/tmp/claude-$UID"
     ],
     "allow": [
       "$HOME/.cache/ms-playwright",
       "$HOME/.cache/uv",
       "$HOME/.config/gh",
-      "$HOME/.local/share/mise",
       "$HOME/.agents/skills",
       "$HOME/.gradle",
       "$HOME/.m2",
@@ -35,7 +45,10 @@
     ],
     "bypass_protection": [
       "$HOME/.gitconfig.os",
-      "$HOME/.ssh/allowed_signers"
+      "$HOME/.ssh/allowed_signers",
+      "$HOME/.ssh/known_hosts",
+      "$HOME/.ssh/config",
+      "$HOME/.ssh/agent"
     ],
     "suppress_save_prompt": [
       "$HOME"
