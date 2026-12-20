@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "name": "opencode-sandbox",
+    "description": "OpenCode for a Linux sandbox",
+    "author": "Jamie Shiell"
+  },
+  "extends": "nolabs-ai/opencode",
+  "linux": {
+    "af_unix_mediation": "pathname"
+  },
+  "filesystem": {
+    "unix_socket_subtree_bind": [
+      "$HOME/.cache/opencode/tmp"
+    ]
+  }
+}
