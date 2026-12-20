@@ -27,7 +27,10 @@ _opencode_accepts_standalone() {
 }
 
 opencode() {
-    NONO_OPENCODE_PROFILE=${NONO_OPENCODE_PROFILE:-nolabs-ai/opencode}
+    # nono's stock profile lets opencode reach systemd's socket on Linux, and so escape.
+    local profile=nolabs-ai/opencode
+    [[ $OSTYPE == linux* ]] && profile=opencode-sandbox
+    profile=${NONO_OPENCODE_PROFILE:-$profile}
 
     if ! whence -p opencode &>/dev/null; then
         echo "opencode is not installed" >&2
@@ -41,7 +44,7 @@ opencode() {
 
     # only ever start in a sandbox
     if nono --version &>/dev/null; then
-        nono run --profile "$NONO_OPENCODE_PROFILE" \
+        nono run --profile "$profile" \
             --allow-cwd \
             --read "$HOME/.local/share/mise" \
             --allow "$HOME/.agents/skills" \
