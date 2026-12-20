@@ -57,7 +57,10 @@ opencode() {
 }
 
 claude() {
-    NONO_CLAUDE_PROFILE=${NONO_CLAUDE_PROFILE:-claude-code-local}
+    # The Mac profile has no socket checks, so on Linux Claude could escape through systemd.
+    local profile=claude-code-local
+    [[ $OSTYPE == linux* ]] && profile=claude-code-sandbox
+    profile=${NONO_CLAUDE_PROFILE:-$profile}
 
     if ! whence -p claude &>/dev/null; then
         echo "claude is not installed" >&2
@@ -68,7 +71,7 @@ claude() {
 
     # only ever start in a sandbox
     if nono --version &>/dev/null; then
-        HERDR_AGENT=claude nono run --profile "$NONO_CLAUDE_PROFILE" \
+        HERDR_AGENT=claude nono run --profile "$profile" \
             --allow-cwd \
             -- claude "$@"
     else
