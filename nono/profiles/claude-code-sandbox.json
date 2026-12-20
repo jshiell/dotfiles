@@ -48,7 +48,6 @@
       "$HOME/.agents/skills",
       "$HOME/.gradle",
       "$HOME/.m2",
-      "$HOME/.harness",
       "$HOME/dotfiles/agents"
     ],
     "bypass_protection": [
