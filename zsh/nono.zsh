@@ -58,7 +58,13 @@ claude() {
             -- claude "$@"
     else
         echo "nono is not available, refusing to run claude without a sandbox" >&2
-        echo "To run it unsandboxed anyway: command claude" >&2
+        echo "To run it unsandboxed anyway: claude-host" >&2
         return 1
     fi
+}
+
+# Claude without a sandbox. Sandboxed agents can edit ~/.claude and project settings, which
+# can name commands to run, so this uses its own config and ignores project settings.
+claude-host() {
+    CLAUDE_CONFIG_DIR="$HOME/.claude-host" command claude --setting-sources user "$@"
 }
