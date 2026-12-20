@@ -56,7 +56,7 @@ claude-host auth login
 - Copy and read the instructions again when they change. Do not link them, or skills, from anywhere agents can write.
 - It has its own history, memory, plugins and skills. Add any settings or MCP servers you need to `~/.claude-host`.
 - It still works on files agents can edit, and git obeys commands named in a project's `.git/config`. Use it only where you would run git yourself, or in a fresh clone.
-- On macOS it is not fully protected yet: sandboxed Claude can write to `~/.local/share/mise`, where Claude itself is installed.
+- On macOS, sandboxed Claude may be able to read its login, because nono's Claude profile allows access to `~/Library/Keychains`. This is untested.
 
 Sandboxed Claude cannot use `~/.harness`. Run Factory from your own shell, not `claude-host`, whose config folder Factory's agents would inherit but cannot read.
 
