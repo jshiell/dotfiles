@@ -1,6 +1,6 @@
 {
   "meta": {
-    "name": "claude-code-local",
+    "name": "claude-code-sandbox",
     "description": "Claude Code for a Linux sandbox",
     "author": "Jamie Shiell"
   },
