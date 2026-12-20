@@ -60,6 +60,22 @@ claude-host auth login
 
 Sandboxed Claude cannot use `~/.harness`. Run Factory from your own shell, not `claude-host`, whose config folder Factory's agents would inherit but cannot read.
 
+### Sandbox profiles
+
+The `claude` and `opencode` wrappers choose a nono profile for the system they run on:
+
+| Tool | Linux | macOS |
+|------|-------|-------|
+| `claude` | `claude-code-sandbox` | `claude-code-local` |
+| `opencode` | `opencode-sandbox` | nono's stock `nolabs-ai/opencode` |
+
+Set `NONO_CLAUDE_PROFILE` or `NONO_OPENCODE_PROFILE` to use another.
+
+The Linux profiles block local sockets such as systemd's and D-Bus. Without that, an agent can ask systemd to run commands outside the sandbox, as opencode can with the stock profile. Claude can still reach the SSH agent and the agents' Docker daemon; opencode cannot.
+
+- A new Linux machine needs these profiles linked, which `make install` does. nono refuses to start if a profile is missing.
+- After a refusal, opencode may suggest a `nono run` command. Do not run it: it leaves out this profile.
+
 ### opencode servers
 
 opencode normally leaves a server running that later sessions join, with the first session's access. The `opencode` wrapper adds `--standalone`, so each session has its own. Without the sandbox, run `command opencode --standalone`: leaving the flag out starts an unsandboxed server that sandboxed sessions can use.
