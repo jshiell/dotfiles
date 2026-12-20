@@ -40,6 +40,32 @@ For a one-off exception that keeps the sandbox, run `AGENT_START_DIRS=$PWD claud
 
 To let an agent work on this repo, give it a clone under `~/Projects`. Clone from GitHub or with `--no-hardlinks`, as a plain local clone shares files with the original's `.git`. Then fetch the clone's branch into `~/dotfiles` and review the diff there, not in the clone, whose git settings an agent can edit.
 
+### Running Claude without the sandbox
+
+Use `claude-host`, not `command claude`. Sandboxed agents can edit `~/.claude` and project settings, which can name commands to run. `claude-host` ignores both and uses its own `~/.claude-host`, which they cannot write to.
+
+Set it up once on each machine. Read the copy, not the original, and look for `@` imports, which pull in other files:
+
+```
+mkdir -m 700 ~/.claude-host
+cp ~/dotfiles/agents/instructions.md ~/.claude-host/CLAUDE.md
+less ~/.claude-host/CLAUDE.md
+claude-host auth login
+```
+
+- Copy and read the instructions again when they change. Do not link them, or skills, from anywhere agents can write.
+- It has its own history, memory, plugins and skills. Add any settings or MCP servers you need to `~/.claude-host`.
+- It still works on files agents can edit, and git obeys commands named in a project's `.git/config`. Use it only where you would run git yourself, or in a fresh clone.
+- On macOS it is not fully protected yet: sandboxed Claude can write to `~/.local/share/mise`, where Claude itself is installed.
+
+Sandboxed Claude cannot use `~/.harness`. Run Factory from your own shell, not `claude-host`, whose config folder Factory's agents would inherit but cannot read.
+
+### opencode servers
+
+opencode normally leaves a server running that later sessions join, with the first session's access. The `opencode` wrapper adds `--standalone`, so each session has its own. Without the sandbox, run `command opencode --standalone`: leaving the flag out starts an unsandboxed server that sandboxed sessions can use.
+
+`acp`, `api`, `debug`, `serve` and `service` do not get the flag, so they can still start or use a shared server. To find one, run `pgrep -fl 'opencode.*serve'`, then stop it with `kill <pid>`.
+
 ### Docker for sandboxed agents (Linux)
 
 `agent-docker/setup.sh` sets up a rootless Docker daemon under its own user, `agentdocker`. The `claude-code-sandbox` nono profile lets Claude reach that daemon's socket and nothing else of Docker's. Agents cannot normally start in `agent-docker`, but do not rely on that for something root runs: never run the script from here with `sudo`. Copy it, read the copy, then run the copy:
@@ -85,7 +111,7 @@ The second command shows its logs.
 | `editor.zsh` | Sets `$EDITOR` |
 | `gpg.zsh` | Sets `GPG_TTY` for pinentry |
 | `mise.zsh` | [mise](https://mise.jdx.dev/) polyglot version manager |
-| `nono.zsh` | Runs `claude` and `opencode` in a [nono](https://github.com/nolabs-ai/nono) sandbox, only from allowed folders |
+| `nono.zsh` | Runs `claude` and `opencode` in a [nono](https://github.com/nolabs-ai/nono) sandbox, only from allowed folders, and `claude-host` without one |
 | `rustup.zsh` | Cargo `bin` path |
 | `starship.zsh` | [Starship](https://starship.rs/) prompt init |
 | `znap.zsh` | [Znap](https://github.com/marlonrichert/zsh-snap) plugin manager; loads ohmyzsh plugins and zsh-syntax-highlighting |
