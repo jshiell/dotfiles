@@ -17,6 +17,15 @@ _agent_may_start_here() {
     return 1
 }
 
+# opencode normally leaves a server running, confined to the first session's sandbox, and
+# later sessions join it. These commands need that server, or reject --standalone.
+_opencode_accepts_standalone() {
+    case ${1:-} in
+        acp|api|debug|serve|service|uninstall|update|upgrade) return 1 ;;
+    esac
+    [[ -z ${(M)@:#--(standalone|server|server=*)} ]]
+}
+
 opencode() {
     NONO_OPENCODE_PROFILE=${NONO_OPENCODE_PROFILE:-nolabs-ai/opencode}
 
@@ -27,16 +36,19 @@ opencode() {
 
     _agent_may_start_here || return 1
 
+    local -a standalone=()
+    _opencode_accepts_standalone "$@" && standalone=(--standalone)
+
     # only ever start in a sandbox
     if nono --version &>/dev/null; then
         nono run --profile "$NONO_OPENCODE_PROFILE" \
             --allow-cwd \
             --read "$HOME/.local/share/mise" \
             --allow "$HOME/.agents/skills" \
-            -- opencode "$@"
+            -- opencode "${standalone[@]}" "$@"
     else
         echo "nono is not available, refusing to run opencode without a sandbox" >&2
-        echo "To run it unsandboxed anyway: command opencode" >&2
+        echo "To run it unsandboxed anyway: command opencode --standalone" >&2
         return 1
     fi
 }
