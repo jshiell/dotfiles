@@ -189,6 +189,12 @@ None. The repo has no existing tests.
 - Cycle 8: the profile validates and `claude` logs in inside it. `op` is refused, a `foo_token` variable is stripped, and `rex whoami` and `mise --version` work. herdr was not exercised.
 - Cycle 10: in a scratch project, `.env` is denied at the top and nested, `.env.example` opens, and `git status` and a commit work. `docker compose config` with `env_file: .env` fails. `mise env` with `_.file = ".env"` is refused the read but exits 0.
 
+## Check results (Mac, installed)
+
+- Reading a secret file and `op item list` are both refused by the hook.
+- `ls -la` on a secret file is refused by a deny rule, although the hook allows it, so decision 6 does not hold for `ls`. `git rm --cached` is allowed; it was not tried on a tracked file.
+- `/status` was not checked. The refusals show the managed settings are loaded.
+
 ## Check results (Linux server)
 
 - Cycle 9: under a trial copy of the final profile, git clone and fetch over SSH, a signed commit and a rebase work, `gh` stays signed in, and a `foo_token` variable is stripped. HTTPS remotes were not tried.
