@@ -13,11 +13,13 @@ def load(name):
 class CommandsAndVariablesTest(unittest.TestCase):
     PROFILE_NAMES = ("claude-code-local", "claude-code-sandbox")
 
-    def test_op_is_denied(self):
-        for name in self.PROFILE_NAMES:
-            with self.subTest(name):
-                commands = load(name)["command_policies"]["commands"]
-                self.assertEqual(commands["op"], {"from": {"session": "deny"}})
+    def test_op_is_denied_on_macos(self):
+        commands = load("claude-code-local")["command_policies"]["commands"]
+        self.assertEqual(commands["op"], {"from": {"session": "deny"}})
+
+    def test_no_command_policies_apply_on_linux(self):
+        # Any command policy on Linux stops programs outside PATH running, git's helpers included.
+        self.assertNotIn("command_policies", load("claude-code-sandbox"))
 
     def test_secret_variables_are_stripped_whatever_their_case(self):
         for name in self.PROFILE_NAMES:

@@ -11,15 +11,6 @@
   "linux": {
     "af_unix_mediation": "pathname"
   },
-  "command_policies": {
-    "commands": {
-      "op": {
-        "from": {
-          "session": "deny"
-        }
-      }
-    }
-  },
   "environment": {
     "deny_vars": ["*_TOKEN", "*_API_KEY", "*_ACCESS_KEY*", "*SECRET*", "*PASSWORD*", "*_PAT"],
     "case_insensitive_vars": true,
