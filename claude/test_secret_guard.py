@@ -21,10 +21,12 @@ class HookTestCase(unittest.TestCase):
         cls.installed = shutil.copy(HOOK, folder.name)
 
     def run_hook(self, tool_name, env=None, **tool_input):
-        call = {"tool_name": tool_name, "tool_input": tool_input}
+        return self.run_hook_on(json.dumps({"tool_name": tool_name, "tool_input": tool_input}), env)
+
+    def run_hook_on(self, stdin, env=None):
         return subprocess.run(
             ["/usr/bin/python3", "-I", self.installed],
-            input=json.dumps(call),
+            input=stdin,
             capture_output=True,
             text=True,
             timeout=30,
@@ -196,6 +198,25 @@ class RefusalReasonTest(HookTestCase):
                 self.assertIn("in a separate terminal (not with `!`)", reason)
                 self.assertIn("`op run`", reason)
                 self.assertIn("`op inject`", reason)
+
+
+class UnreadableInputTest(HookTestCase):
+    def assert_blocked(self, result):
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("separate terminal", result.stderr)
+
+    def test_unreadable_command_that_mentions_a_secret_is_blocked(self):
+        for command in ("op read 'x", "ls # don't\ncat .env", "sh -c 'gh auth token \"'"):
+            with self.subTest(command=command):
+                self.assert_blocked(self.run_hook("Bash", command=command))
+
+    def test_unreadable_command_without_one_is_allowed(self):
+        self.assert_allowed("Bash", command="ls # don't")
+
+    def test_malformed_call_is_blocked(self):
+        for stdin in ("not json", "{}", '{"tool_name": "Bash", "tool_input": 3}'):
+            with self.subTest(stdin=stdin):
+                self.assert_blocked(self.run_hook_on(stdin))
 
 
 class AllowTest(HookTestCase):

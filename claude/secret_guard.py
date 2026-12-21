@@ -275,6 +275,15 @@ def shell_script(words):
     return None
 
 
+def mentions_secret(script, cwd):
+    """A rough check for a script that cannot be parsed."""
+    words = [word for word in re.split(r"""[\s'"`;&|()<>]+""", script) if word]
+    names = {os.path.basename(word) for word in words}
+    return any(
+        all(part in names for part in rule.split() if "*" not in part) for rule in SECRET_COMMANDS
+    ) or any(is_secret_word(word, cwd) for word in words)
+
+
 def command_refusal(script, cwd):
     script, heredocs = extract_heredocs(script)
     nested = list(substitutions(script))
@@ -287,7 +296,13 @@ def command_refusal(script, cwd):
         reason = command_refusal(inner, cwd)
         if reason:
             return reason
-    for words, redirects in simple_commands(script):
+    try:
+        commands = list(simple_commands(script))
+    except ValueError:
+        if mentions_secret(script, cwd):
+            raise
+        return None
+    for words, redirects in commands:
         words = strip_wrappers(words)
         harmless = False
         if words:
@@ -330,7 +345,7 @@ def advice():
     return text
 
 
-def main():
+def check():
     call = json.load(sys.stdin)
     reason = refusal_reason(call["tool_name"], call["tool_input"], call.get("cwd", ""))
     if reason:
@@ -345,6 +360,15 @@ def main():
                 }
             )
         )
+
+
+def main():
+    try:
+        check()
+    except Exception as error:
+        # Exit code 2 blocks the call.
+        print(f"The secret guard could not read this call ({error}). {advice()}", file=sys.stderr)
+        sys.exit(2)
 
 
 if __name__ == "__main__":
