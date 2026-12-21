@@ -192,6 +192,7 @@ None. The repo has no existing tests.
 ## Deviations
 
 - Cycle 1: the hook moved from `/usr/local/libexec` to `/etc/claude-code/claude-secret-guard`, because the sandbox cannot read the former. Approved by the user. Decision 8 and the install commands are updated.
-- Cycles 10 (`f48ac65`) and 11 (`380295a`) were done before cycle 9, which waits for a check of how Claude logs in on a Linux server. Cycle 9 is not done.
+- Cycles 10 (`f48ac65`) and 11 (`380295a`) were done before cycle 9, which waited for a check of how Claude logs in on a Linux server (the normal OAuth login, per the user).
 - Cycle 4 (`5a994b4`): the hook also skips git's `-C` and `-c` and kubectl's `-n`, `--namespace` and `--context` before matching, and strips more wrappers than the plan names.
 - Cycle 6 (`84af8dd`): an unreadable command is also refused when it only mentions a secret file.
+- Cycle 9 (`38adf21`): the profile was changed before being tried on a server. That check is still to do, before merging.
