@@ -207,3 +207,4 @@ None. The repo has no existing tests.
 - Cycle 6 (`84af8dd`): an unreadable command is also refused when it only mentions a secret file.
 - Cycle 9 (`38adf21`): the profile was changed before being tried on a server. It was checked there afterwards (see Check results).
 - Cycle 9 (`9a9636d`): the Linux profile no longer blocks `op`, only strips variables. Any `command_policies` entry on Linux stops programs outside `PATH` and writable folders running, which broke git on a server. Read in nono 0.84.0 source (`tool-sandbox/platform/linux.rs`). Approved by the user.
+- After merge (`13882b8`): the Linux profile now grants read on `/etc/claude-code`. On a server, Claude Code could not list the settings folder (`EACCES`), and continuing would have run without the rules or hook. The plan assumed `/etc` was readable, which was checked only on the Mac; nono allows only named files in `/etc` on Linux. Not yet checked on the server.
