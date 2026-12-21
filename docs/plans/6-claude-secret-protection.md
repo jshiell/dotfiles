@@ -184,6 +184,11 @@ sudo rm "$D/managed-settings.d/50-secret-guard.json" /etc/claude-code/claude-sec
 
 None. The repo has no existing tests.
 
+## Check results (macOS)
+
+- Cycle 8: the profile validates and `claude` logs in inside it. `op` is refused, a `foo_token` variable is stripped, and `rex whoami` and `mise --version` work. herdr was not exercised.
+- Cycle 10: in a scratch project, `.env` is denied at the top and nested, `.env.example` opens, and `git status` and a commit work. `docker compose config` with `env_file: .env` fails. `mise env` with `_.file = ".env"` is refused the read but exits 0.
+
 ## Deviations
 
 - Cycle 1: the hook moved from `/usr/local/libexec` to `/etc/claude-code/claude-secret-guard`, because the sandbox cannot read the former. Approved by the user. Decision 8 and the install commands are updated.
