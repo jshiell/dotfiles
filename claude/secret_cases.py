@@ -59,3 +59,31 @@ HARMLESS_FILES = [
     "~/.ssh/id_ed25519.pub",
     "~/.claude/projects/work/memory/MEMORY.md",
 ]
+
+# (rule, example command)
+SECRET_COMMANDS = [
+    ("op *", "op item get foo"),
+    ("security find-generic-password *", "security find-generic-password -s foo -w"),
+    ("security find-internet-password *", "security find-internet-password -s foo -w"),
+    ("security dump-keychain *", "security dump-keychain"),
+    ("security export *", "security export -k login.keychain"),
+    ("gh auth token *", "gh auth token"),
+    ("gh auth status *--show-token*", "gh auth status --show-token"),
+    ("gh auth status *-t*", "gh auth status -t"),
+    ("gh auth git-credential *", "gh auth git-credential get"),
+    ("git credential fill *", "git credential fill"),
+    ("git credential-osxkeychain get *", "git credential-osxkeychain get"),
+    ("git config --get-all credential.*", "git config --get-all credential.helper"),
+    ("gcloud auth print-access-token *", "gcloud auth print-access-token"),
+    ("gcloud auth print-identity-token *", "gcloud auth print-identity-token"),
+    (
+        "gcloud auth application-default print-access-token *",
+        "gcloud auth application-default print-access-token",
+    ),
+    ("aws configure export-credentials *", "aws configure export-credentials --profile x"),
+    ("aws configure get *key*", "aws configure get aws_secret_access_key"),
+    ("aws configure get *token*", "aws configure get aws_session_token"),
+    ("kubectl get secret *", "kubectl get secret db -o yaml"),
+    ("kubectl get secrets *", "kubectl get secrets -A"),
+    ("kubectl get secret/*", "kubectl get secret/db -o yaml"),
+]

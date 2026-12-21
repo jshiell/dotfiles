@@ -7,6 +7,7 @@ import fnmatch
 import json
 import os
 import re
+import shlex
 import sys
 
 # Secret wherever they are.
@@ -53,6 +54,57 @@ SECRET_SAMPLES = tuple(name.replace("*", "x") for name in SECRET_NAMES)
 ORDINARY_SAMPLES = ("readme.md", "main.py", "cert.pem", "notes.txt")
 
 
+# Commands that print secrets, as in the deny rules.
+SECRET_COMMANDS = (
+    "op *",
+    "security find-generic-password *",
+    "security find-internet-password *",
+    "security dump-keychain *",
+    "security export *",
+    "gh auth token *",
+    "gh auth status *--show-token*",
+    "gh auth status *-t*",
+    "gh auth git-credential *",
+    "git credential fill *",
+    "git credential-osxkeychain get *",
+    "git config --get-all credential.*",
+    "gcloud auth print-access-token *",
+    "gcloud auth print-identity-token *",
+    "gcloud auth application-default print-access-token *",
+    "aws configure export-credentials *",
+    "aws configure get *key*",
+    "aws configure get *token*",
+    "kubectl get secret *",
+    "kubectl get secrets *",
+    "kubectl get secret/*",
+)
+# These may name a secret file: none of them shows what is in it.
+HARMLESS_COMMANDS = ("echo", "printf", "ls", "stat", "touch", "test", "[", "git rm", "git check-ignore")
+# Words that run the rest of the line, with their options that take a value.
+WRAPPERS = {
+    **{word: () for word in ("if", "then", "else", "elif", "while", "until", "do", "!", "{")},
+    "command": (),
+    "exec": (),
+    "nohup": (),
+    "time": (),
+    "caffeinate": (),
+    "env": ("-u", "-C"),
+    "sudo": ("-u", "-g"),
+    "nice": ("-n",),
+    "timeout": ("-s", "-k"),
+    "stdbuf": ("-i", "-o", "-e"),
+    "xargs": ("-I", "-n", "-P", "-L", "-E", "-d", "-s"),
+}
+# Options that may come before the subcommand, each taking a value.
+GLOBAL_OPTIONS = {"git": ("-C", "-c"), "kubectl": ("-n", "--namespace", "--context")}
+SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
+ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
+REDIRECT = re.compile(r"<<<|<>|<&|<|>>|>&|>\||>|&>>|&>")
+SEPARATOR_CHARACTERS = ";&|()<>\n"
+HEREDOC = re.compile(r"""(?<![<\d])<<(?!<)-?[ \t]*(['"]?)([A-Za-z_][\w-]*)\1""")
+SHELL_ON_LINE = re.compile(r"(?:^|[|;&(])\s*(?:\S*/)?(?:ba|z|da|k)?sh\b")
+
+
 def matches_any(name, patterns):
     return any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns)
 
@@ -94,7 +146,170 @@ def is_secret_glob(glob):
     return False
 
 
+def extract_heredocs(script):
+    """Splits off here-document bodies, returning the rest and (line, quoted, body) for each."""
+    lines = script.split("\n")
+    kept, heredocs = [], []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        for quote, delimiter in HEREDOC.findall(line):
+            end = next((i for i in range(index, len(lines)) if lines[i].strip() == delimiter), None)
+            if end is not None:
+                heredocs.append((line, bool(quote), "\n".join(lines[index:end])))
+                index = end + 1
+        kept.append(HEREDOC.sub("", line))
+    return "\n".join(kept), heredocs
+
+
+def substitutions(script):
+    """The commands inside $(...) and backticks that the shell would run."""
+    index, quote = 0, None
+    while index < len(script):
+        character = script[index]
+        if character == "\\" and quote != "'":
+            index += 2
+            continue
+        if quote == "'":
+            quote = None if character == "'" else quote
+        elif character == "'" and quote is None:
+            quote = "'"
+        elif character == '"':
+            quote = None if quote else '"'
+        elif script.startswith("$(", index):
+            depth, end = 1, index + 2
+            while end < len(script) and depth:
+                depth += {"(": 1, ")": -1}.get(script[end], 0)
+                end += 1
+            yield script[index + 2 : end - 1]
+            index = end
+            continue
+        elif character == "`":
+            end = script.find("`", index + 1)
+            if end != -1:
+                yield script[index + 1 : end]
+                index = end
+        index += 1
+
+
+def simple_commands(script):
+    """Each command as its words and its redirections."""
+    lexer = shlex.shlex(script, posix=True, punctuation_chars=SEPARATOR_CHARACTERS)
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    words, redirects, operator = [], [], None
+    for token in lexer:
+        if REDIRECT.fullmatch(token):
+            operator = token
+        elif not token.strip(SEPARATOR_CHARACTERS):
+            yield words, redirects
+            words, redirects, operator = [], [], None
+        elif operator:
+            redirects.append((operator, token))
+            operator = None
+        else:
+            words.append(token)
+    yield words, redirects
+
+
+def strip_wrappers(words):
+    """Drops assignments and wrappers, leaving the command that is run."""
+    words = list(words)
+    while words:
+        name = os.path.basename(words[0])
+        if ASSIGNMENT.match(words[0]):
+            words.pop(0)
+        elif name == "mise" and words[1:2] in (["exec"], ["x"]) and "--" in words:
+            words = words[words.index("--") + 1 :]
+        elif name in WRAPPERS:
+            words.pop(0)
+            while words and words[0].startswith("-"):
+                if words.pop(0) in WRAPPERS[name] and words:
+                    words.pop(0)
+            if name == "timeout":
+                words = words[1:]
+        else:
+            break
+    return words
+
+
+def normalise(words):
+    name, arguments = os.path.basename(words[0]), words[1:]
+    while arguments and arguments[0] in GLOBAL_OPTIONS.get(name, ()):
+        arguments = arguments[2:]
+    return " ".join([name, *arguments])
+
+
+def matches_rule(command, rule):
+    # As in the deny rules, a trailing " *" also matches no arguments.
+    return fnmatch.fnmatchcase(command, rule) or (rule.endswith(" *") and command == rule[:-2])
+
+
+def is_secret_word(word, cwd):
+    """Whether an argument names a secret file, alone or as in --env-file=.env and @.env."""
+    for candidate in (word, word.partition("=")[2], word.partition("@")[2]):
+        candidate = candidate.replace("${HOME}", "~").replace("$HOME", "~")
+        is_prose = any(c.isspace() for c in candidate) and not candidate.startswith(("/", "~", "./"))
+        if not candidate or is_prose:
+            continue
+        if any(c in candidate for c in "*?[{"):
+            if is_secret_glob(candidate):
+                return True
+        elif is_secret_path(os.path.join(cwd, os.path.expanduser(candidate))):
+            return True
+    return False
+
+
+def shell_script(words):
+    """The script a command hands to a shell, if it does."""
+    name, arguments = os.path.basename(words[0]), words[1:]
+    if name == "eval":
+        return " ".join(arguments)
+    if name in SHELLS:
+        for index, argument in enumerate(arguments):
+            if re.fullmatch(r"-[a-z]*c[a-z]*", argument):
+                return next((a for a in arguments[index + 1 :] if not a.startswith("-")), None)
+    return None
+
+
+def command_refusal(script, cwd):
+    script, heredocs = extract_heredocs(script)
+    nested = list(substitutions(script))
+    for line, quoted, body in heredocs:
+        if SHELL_ON_LINE.search(line):
+            nested.append(body)
+        elif not quoted:
+            nested.extend(substitutions(body))
+    for inner in nested:
+        reason = command_refusal(inner, cwd)
+        if reason:
+            return reason
+    for words, redirects in simple_commands(script):
+        words = strip_wrappers(words)
+        harmless = False
+        if words:
+            command = normalise(words)
+            if any(matches_rule(command, rule) for rule in SECRET_COMMANDS):
+                return f"`{os.path.basename(words[0])}` here would print secrets."
+            inner = shell_script(words)
+            if inner:
+                reason = command_refusal(inner, cwd)
+                if reason:
+                    return reason
+            harmless = any(command == h or command.startswith(h + " ") for h in HARMLESS_COMMANDS)
+        named = [] if harmless else words[1:] + [target for operator, target in redirects if operator != "<<<"]
+        named += [target for operator, target in redirects if operator in ("<", "<>")]
+        for word in named:
+            if is_secret_word(word, cwd):
+                return f"The command names {word}, which holds secrets."
+    return None
+
+
 def refusal_reason(tool_name, tool_input, cwd):
+    if tool_name in ("Bash", "Monitor"):
+        return command_refusal(tool_input.get("command") or "", cwd)
     path = tool_input.get("file_path") or tool_input.get("path")
     if path and is_secret_path(os.path.join(cwd, os.path.expanduser(path))):
         return f"{path} holds secrets."
