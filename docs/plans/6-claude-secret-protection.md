@@ -29,6 +29,8 @@ nono 0.84.0, spiked on this Mac:
 - A command policy with `from.session: "deny"` blocks `op` by name, by full path and from a child process. A command that is not installed is skipped with a warning.
 - `environment.deny_vars` strips matching variables. Matching is case-sensitive unless `case_insensitive_vars` is true (`nono profile guide`).
 - `/usr/bin/python3 -I` runs inside a `default` sandbox.
+- The sandbox cannot read `/usr/local/libexec` under `claude-code-local`, `nolabs-ai/claude` or `default`, so a hook there fails closed. It can read `/etc` (cycle 1 spike).
+- A managed hook in `/etc/claude-code` runs inside `claude-code-local` (cycle 1 spike; seen on Bash calls).
 
 nono on Linux (`nono profile guide`, **not tested**):
 - Landlock cannot deny a file inside an allowed folder, and nono refuses to start if a profile tries. So file denies go under `platform_overrides.macos`.
@@ -42,7 +44,7 @@ nono on Linux (`nono profile guide`, **not tested**):
 5. **`security` is blocked by rules and hook only** (user). A nono block risks Claude's login.
 6. **A command that names a secret file is refused, except harmless ones** (user). Harmless: `echo`, `printf`, `ls`, `stat`, `touch`, `test`, `git rm`, `git check-ignore`. An input redirect (`< .env`, `$(<.env)`) is always refused. So `cp .env.example .env` is refused.
 7. **Keys are matched by private-key names** (user): `*.key`, `*-key.pem`, `*_key.pem`, `*.private.pem`, `*.p12`, `*.pfx`. Other `*.pem` files stay readable. nono does not deny keys, so test fixtures keep working.
-8. **The hook is `/usr/local/libexec/claude-secret-guard`** on both systems, run in exec form as `/usr/bin/python3 -I`, standard library only, with a 10 second timeout. It is one file with its own pattern table: Python 3.9 syntax, no imports from the repo (`secret_cases.py` is test data only). One settings file serves both systems.
+8. **The hook is `/etc/claude-code/claude-secret-guard`** on both systems, run in exec form as `/usr/bin/python3 -I`, standard library only, with a 10 second timeout. It is one file with its own pattern table: Python 3.9 syntax, no imports from the repo (`secret_cases.py` is test data only). One settings file serves both systems.
 9. **Settings install as `managed-settings.d/50-secret-guard.json`**, so no existing managed file needs merging.
 10. **No `NotebookEdit` in the hook.** Read rules skip it, but notebooks are not on the secret list.
 11. **Token-printing commands are rules and hook only.** nono would have to sandbox `gh` and friends separately.
@@ -148,11 +150,11 @@ Install, after reading the files:
 # macOS
 D="/Library/Application Support/ClaudeCode"
 # Linux: D=/etc/claude-code
-sudo install -d -m 755 "$D/managed-settings.d" /usr/local/libexec
-sudo install -o root -m 755 ~/dotfiles/claude/secret_guard.py /usr/local/libexec/claude-secret-guard
+sudo install -d -m 755 "$D/managed-settings.d" /etc/claude-code
+sudo install -o root -m 755 ~/dotfiles/claude/secret_guard.py /etc/claude-code/claude-secret-guard
 sudo install -o root -m 644 ~/dotfiles/claude/managed-settings.json "$D/managed-settings.d/50-secret-guard.json"
 # Remove (from a normal terminal, if the hook locks Claude up)
-sudo rm "$D/managed-settings.d/50-secret-guard.json" /usr/local/libexec/claude-secret-guard
+sudo rm "$D/managed-settings.d/50-secret-guard.json" /etc/claude-code/claude-secret-guard
 ```
 
 ## What changes for you
@@ -183,3 +185,5 @@ sudo rm "$D/managed-settings.d/50-secret-guard.json" /usr/local/libexec/claude-s
 None. The repo has no existing tests.
 
 ## Deviations
+
+- Cycle 1: the hook moved from `/usr/local/libexec` to `/etc/claude-code/claude-secret-guard`, because the sandbox cannot read the former. Approved by the user. Decision 8 and the install commands are updated.
