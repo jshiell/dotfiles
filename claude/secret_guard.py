@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import sys
 
 # Secret wherever they are.
@@ -319,6 +320,16 @@ def refusal_reason(tool_name, tool_input, cwd):
     return None
 
 
+def advice():
+    text = (
+        "Do not work around this. If it is needed, ask the user to run the command "
+        "themselves in a separate terminal (not with `!`)."
+    )
+    if shutil.which("op"):
+        text += " Suggest `op run` or `op inject`, so the secret stays out of files and output."
+    return text
+
+
 def main():
     call = json.load(sys.stdin)
     reason = refusal_reason(call["tool_name"], call["tool_input"], call.get("cwd", ""))
@@ -329,7 +340,7 @@ def main():
                     "hookSpecificOutput": {
                         "hookEventName": "PreToolUse",
                         "permissionDecision": "deny",
-                        "permissionDecisionReason": reason,
+                        "permissionDecisionReason": f"{reason} {advice()}",
                     }
                 }
             )

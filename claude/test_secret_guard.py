@@ -20,7 +20,7 @@ class HookTestCase(unittest.TestCase):
         cls.addClassCleanup(folder.cleanup)
         cls.installed = shutil.copy(HOOK, folder.name)
 
-    def run_hook(self, tool_name, **tool_input):
+    def run_hook(self, tool_name, env=None, **tool_input):
         call = {"tool_name": tool_name, "tool_input": tool_input}
         return subprocess.run(
             ["/usr/bin/python3", "-I", self.installed],
@@ -28,6 +28,7 @@ class HookTestCase(unittest.TestCase):
             capture_output=True,
             text=True,
             timeout=30,
+            env=env,
         )
 
     def assert_allowed(self, tool_name, **tool_input):
@@ -169,6 +170,32 @@ class SecretCommandTest(HookTestCase):
 
     def test_monitor_without_a_command_is_allowed(self):
         self.assert_allowed("Monitor", ws={"url": "wss://example.com"})
+
+
+class RefusalReasonTest(HookTestCase):
+    def reasons(self, path):
+        env = dict(os.environ, PATH=path)
+        for tool_name, tool_input in (("Bash", {"command": "cat .env"}), ("Read", {"file_path": "/work/.env"})):
+            with self.subTest(tool=tool_name):
+                result = self.run_hook(tool_name, env=env, **tool_input)
+                yield json.loads(result.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
+
+    def test_asks_the_user_to_run_it_themselves(self):
+        with tempfile.TemporaryDirectory() as empty:
+            for reason in self.reasons(empty):
+                self.assertIn("in a separate terminal (not with `!`)", reason)
+                self.assertNotIn("op run", reason)
+                self.assertNotIn("op inject", reason)
+
+    def test_suggests_op_when_it_is_installed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            op = Path(folder, "op")
+            op.write_text("#!/bin/sh\n")
+            op.chmod(0o755)
+            for reason in self.reasons(folder):
+                self.assertIn("in a separate terminal (not with `!`)", reason)
+                self.assertIn("`op run`", reason)
+                self.assertIn("`op inject`", reason)
 
 
 class AllowTest(HookTestCase):
