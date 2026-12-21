@@ -78,7 +78,7 @@ The Linux profiles block local sockets such as systemd's and D-Bus. Without that
 
 ### Secrets
 
-Claude Code is blocked from reading secret files and running commands that print secrets. Instead, it asks you to run them, using `op run` or `op inject` if `op` is installed. Managed settings hold the deny rules and a hook (`claude/secret_guard.py`) that checks each call. The sandbox profiles also block `op` and secret environment variables, and on macOS `.env` files in the working folder and some credential files. None of this covers opencode.
+Claude Code is blocked from reading secret files and running commands that print secrets. Instead, it asks you to run them, using `op run` or `op inject` if `op` is installed. Managed settings hold the deny rules and a hook (`claude/secret_guard.py`) that checks each call. The sandbox profiles also remove secret environment variables, and on macOS block `op`, `.env` files in the working folder and some credential files. None of this covers opencode.
 
 Run the tests with `make test`.
 
@@ -105,7 +105,7 @@ sudo rm "$D/managed-settings.d/50-secret-guard.json" /etc/claude-code/claude-sec
 
 What stops working inside Claude:
 
-- `op`, including from `!` in sandboxed Claude.
+- Claude running `op`. In sandboxed Claude on macOS, this includes `!` commands.
 - On macOS, anything that reads a project `.env`: apps, tests, `docker compose`, and `mise` if it loads the file.
 - On macOS, builds that need `~/.gradle/gradle.properties` or `~/.m2/settings.xml`.
 - In sandboxed Claude, variables such as `GH_TOKEN` and `GITHUB_TOKEN` are removed, so `gh` may not authenticate and `mise` may hit GitHub rate limits.

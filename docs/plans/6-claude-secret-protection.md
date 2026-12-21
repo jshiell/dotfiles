@@ -196,3 +196,4 @@ None. The repo has no existing tests.
 - Cycle 4 (`5a994b4`): the hook also skips git's `-C` and `-c` and kubectl's `-n`, `--namespace` and `--context` before matching, and strips more wrappers than the plan names.
 - Cycle 6 (`84af8dd`): an unreadable command is also refused when it only mentions a secret file.
 - Cycle 9 (`38adf21`): the profile was changed before being tried on a server. That check is still to do, before merging.
+- Cycle 9 (`9a9636d`): the Linux profile no longer blocks `op`, only strips variables. Any `command_policies` entry on Linux stops programs outside `PATH` and writable folders running, which broke git on a server. Read in nono 0.84.0 source (`tool-sandbox/platform/linux.rs`). Approved by the user.
