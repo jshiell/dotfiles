@@ -189,11 +189,15 @@ None. The repo has no existing tests.
 - Cycle 8: the profile validates and `claude` logs in inside it. `op` is refused, a `foo_token` variable is stripped, and `rex whoami` and `mise --version` work. herdr was not exercised.
 - Cycle 10: in a scratch project, `.env` is denied at the top and nested, `.env.example` opens, and `git status` and a commit work. `docker compose config` with `env_file: .env` fails. `mise env` with `_.file = ".env"` is refused the read but exits 0.
 
+## Check results (Linux server)
+
+- Cycle 9: under a trial copy of the final profile, git clone and fetch over SSH, a signed commit and a rebase work, `gh` stays signed in, and a `foo_token` variable is stripped. HTTPS remotes were not tried.
+
 ## Deviations
 
 - Cycle 1: the hook moved from `/usr/local/libexec` to `/etc/claude-code/claude-secret-guard`, because the sandbox cannot read the former. Approved by the user. Decision 8 and the install commands are updated.
 - Cycles 10 (`f48ac65`) and 11 (`380295a`) were done before cycle 9, which waited for a check of how Claude logs in on a Linux server (the normal OAuth login, per the user).
 - Cycle 4 (`5a994b4`): the hook also skips git's `-C` and `-c` and kubectl's `-n`, `--namespace` and `--context` before matching, and strips more wrappers than the plan names.
 - Cycle 6 (`84af8dd`): an unreadable command is also refused when it only mentions a secret file.
-- Cycle 9 (`38adf21`): the profile was changed before being tried on a server. That check is still to do, before merging.
+- Cycle 9 (`38adf21`): the profile was changed before being tried on a server. It was checked there afterwards (see Check results).
 - Cycle 9 (`9a9636d`): the Linux profile no longer blocks `op`, only strips variables. Any `command_policies` entry on Linux stops programs outside `PATH` and writable folders running, which broke git on a server. Read in nono 0.84.0 source (`tool-sandbox/platform/linux.rs`). Approved by the user.
