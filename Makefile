@@ -107,6 +107,10 @@ status: ## Show the state of each managed symlink
 		fi \
 	done
 
+.PHONY: test
+test: ## Run the tests
+	python3 -m unittest discover -s claude
+
 .PHONY: help
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
