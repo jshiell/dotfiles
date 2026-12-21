@@ -29,6 +29,12 @@ class CommandsAndVariablesTest(unittest.TestCase):
                 self.assertIs(environment["case_insensitive_vars"], True)
 
 
+class ManagedSettingsAccessTest(unittest.TestCase):
+    def test_linux_sandbox_can_read_the_settings_and_hook(self):
+        # nono allows only named files in /etc on Linux.
+        self.assertIn("/etc/claude-code", load("claude-code-sandbox")["filesystem"]["read"])
+
+
 class SecretFilesTest(unittest.TestCase):
     def setUp(self):
         self.profile = load("claude-code-local")
