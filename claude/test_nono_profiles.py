@@ -23,5 +23,39 @@ class CommandsAndVariablesTest(unittest.TestCase):
         self.assertIs(environment["case_insensitive_vars"], True)
 
 
+class SecretFilesTest(unittest.TestCase):
+    def setUp(self):
+        self.profile = load("claude-code-local")
+
+    def test_secret_files_are_denied_on_macos(self):
+        env_files = (
+            ".env",
+            ".envrc",
+            ".env.local",
+            ".env.*.local",
+            ".env.development",
+            ".env.dev",
+            ".env.test",
+            ".env.staging",
+            ".env.production",
+            ".env.prod",
+        )
+        self.assertCountEqual(
+            self.profile["platform_overrides"]["macos"]["filesystem"]["deny"],
+            [f"$WORKDIR/**/{name}" for name in env_files]
+            + [
+                "$HOME/.gradle/gradle.properties",
+                "$HOME/.m2/settings.xml",
+                "$HOME/.m2/settings-security.xml",
+                "$HOME/.pypirc",
+            ],
+        )
+
+    def test_no_file_denies_apply_on_linux(self):
+        # Landlock cannot deny a file inside an allowed folder, and nono would not start.
+        self.assertNotIn("deny", self.profile["filesystem"])
+        self.assertNotIn("linux", self.profile["platform_overrides"])
+
+
 if __name__ == "__main__":
     unittest.main()

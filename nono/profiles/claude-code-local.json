@@ -17,6 +17,28 @@
     "deny_vars": ["*_TOKEN", "*_API_KEY", "*_ACCESS_KEY*", "*SECRET*", "*PASSWORD*", "*_PAT"],
     "case_insensitive_vars": true
   },
+  "platform_overrides": {
+    "macos": {
+      "filesystem": {
+        "deny": [
+          "$WORKDIR/**/.env",
+          "$WORKDIR/**/.envrc",
+          "$WORKDIR/**/.env.local",
+          "$WORKDIR/**/.env.*.local",
+          "$WORKDIR/**/.env.development",
+          "$WORKDIR/**/.env.dev",
+          "$WORKDIR/**/.env.test",
+          "$WORKDIR/**/.env.staging",
+          "$WORKDIR/**/.env.production",
+          "$WORKDIR/**/.env.prod",
+          "$HOME/.gradle/gradle.properties",
+          "$HOME/.m2/settings.xml",
+          "$HOME/.m2/settings-security.xml",
+          "$HOME/.pypirc"
+        ]
+      }
+    }
+  },
   "filesystem": {
     "read_file": [
       "$HOME/dotfiles/gitconfig",
