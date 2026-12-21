@@ -1,0 +1,81 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.envrc)",
+      "Read(//**/.env.local)",
+      "Read(//**/.env.development)",
+      "Read(//**/.env.dev)",
+      "Read(//**/.env.test)",
+      "Read(//**/.env.staging)",
+      "Read(//**/.env.production)",
+      "Read(//**/.env.prod)",
+      "Read(//**/.env.*.local)",
+      "Read(//**/*.key)",
+      "Read(//**/*-key.pem)",
+      "Read(//**/*_key.pem)",
+      "Read(//**/*.private.pem)",
+      "Read(//**/*.p12)",
+      "Read(//**/*.pfx)",
+      "Read(~/.gradle/gradle.properties)",
+      "Read(~/.m2/settings.xml)",
+      "Read(~/.m2/settings-security.xml)",
+      "Read(~/.pypirc)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.git-credentials)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.ssh/id_rsa)",
+      "Read(~/.ssh/id_ed25519)",
+      "Read(~/.ssh/id_ecdsa)",
+      "Read(~/.ssh/id_ed25519_sk)",
+      "Read(~/.ssh/id_ecdsa_sk)",
+      "Read(~/.ssh/id_dsa)",
+      "Read(~/.config/gh/hosts.yml)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.aws/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.config/op/**)",
+      "Bash(op *)",
+      "Bash(security find-generic-password *)",
+      "Bash(security find-internet-password *)",
+      "Bash(security dump-keychain *)",
+      "Bash(security export *)",
+      "Bash(gh auth token *)",
+      "Bash(gh auth status *--show-token*)",
+      "Bash(gh auth status *-t*)",
+      "Bash(gh auth git-credential *)",
+      "Bash(git credential fill *)",
+      "Bash(git credential-osxkeychain get *)",
+      "Bash(git config --get-all credential.*)",
+      "Bash(gcloud auth print-access-token *)",
+      "Bash(gcloud auth print-identity-token *)",
+      "Bash(gcloud auth application-default print-access-token *)",
+      "Bash(aws configure export-credentials *)",
+      "Bash(aws configure get *key*)",
+      "Bash(aws configure get *token*)",
+      "Bash(kubectl get secret *)",
+      "Bash(kubectl get secrets *)",
+      "Bash(kubectl get secret/*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Monitor|Read|Edit|Write|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "-I",
+              "/etc/claude-code/claude-secret-guard"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
