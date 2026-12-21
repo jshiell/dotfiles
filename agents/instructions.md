@@ -36,6 +36,12 @@
 - You are sandboxed and cannot access certain files and directories. If something needs file or directory access and permission is blocked, stop and ask the user to run the single command in their terminal rather than retrying.
 - On macOS, BSD sed -i edits are unreliable. Use the Edit tool, or a short Python script for bulk edits.
 
+## Secrets
+- Never read secret files (`.env` and `.envrc` files, private keys, credential files in the home folder) or run commands that print secrets (`op`, `security find-generic-password`, token-printing commands).
+- Do not work around a refusal by using another tool, path, script or spelling. `.env.example` and similar samples are fine to read.
+- When a task needs a secret, ask the user to run that command themselves, outside the agent. If `op` is installed, give it with `op run` or `op inject` and secret references, never the values.
+- Never ask the user to paste a secret into the conversation.
+
 ## Commits
 - Atomic, meaningful, after every green test or discrete task delivering value.
 - Short, direct messages (e.g. `Add user login endpoint`). No file lists.

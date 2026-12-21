@@ -76,6 +76,42 @@ The Linux profiles block local sockets such as systemd's and D-Bus. Without that
 - A new Linux machine needs these profiles linked, which `make install` does. nono refuses to start if a profile is missing.
 - After a refusal, opencode may suggest a `nono run` command. Do not run it: it leaves out this profile.
 
+### Secrets
+
+Claude Code is blocked from reading secret files and running commands that print secrets. Instead, it asks you to run them, using `op run` or `op inject` if `op` is installed. Managed settings hold the deny rules and a hook (`claude/secret_guard.py`) that checks each call. On macOS the sandbox profile also blocks `.env` files, some credential files, `op` and secret environment variables. None of this covers opencode.
+
+Run the tests with `make test`.
+
+Install on each machine, from your own shell. Sandboxed agents can edit these files, so read them first:
+
+```sh
+# macOS
+D="/Library/Application Support/ClaudeCode"
+# Linux: D=/etc/claude-code
+sudo install -d -m 755 "$D/managed-settings.d" /etc/claude-code
+sudo install -o root -m 755 ~/dotfiles/claude/secret_guard.py /etc/claude-code/claude-secret-guard
+sudo install -o root -m 644 ~/dotfiles/claude/managed-settings.json "$D/managed-settings.d/50-secret-guard.json"
+```
+
+Install again after either file changes. The hook needs `/usr/bin/python3`.
+
+To check it, start `claude`: `/status` should list managed settings, and asking it to read a `.env` file or run `op item list` should be refused.
+
+If the hook fails, every call it checks is blocked, so remove it from a normal terminal (set `D` as above):
+
+```sh
+sudo rm "$D/managed-settings.d/50-secret-guard.json" /etc/claude-code/claude-secret-guard
+```
+
+What stops working inside Claude:
+
+- `op`, including from `!`.
+- On macOS, anything that reads a project `.env`: apps, tests, `docker compose`, and `mise` if it loads the file.
+- On macOS, builds that need `~/.gradle/gradle.properties` or `~/.m2/settings.xml`.
+- On macOS, variables such as `GH_TOKEN` and `GITHUB_TOKEN` are removed, so `gh` may not authenticate and `mise` may hit GitHub rate limits.
+
+This stops accidents, not a determined agent: a script can still open files the sandbox does not block.
+
 ### opencode servers
 
 opencode normally leaves a server running that later sessions join, with the first session's access. The `opencode` wrapper adds `--standalone`, so each session has its own. Without the sandbox, run `command opencode --standalone`: leaving the flag out starts an unsandboxed server that sandboxed sessions can use.
