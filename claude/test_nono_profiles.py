@@ -11,16 +11,20 @@ def load(name):
 
 
 class CommandsAndVariablesTest(unittest.TestCase):
-    def setUp(self):
-        self.profile = load("claude-code-local")
+    PROFILE_NAMES = ("claude-code-local", "claude-code-sandbox")
 
     def test_op_is_denied(self):
-        self.assertEqual(self.profile["command_policies"]["commands"]["op"], {"from": {"session": "deny"}})
+        for name in self.PROFILE_NAMES:
+            with self.subTest(name):
+                commands = load(name)["command_policies"]["commands"]
+                self.assertEqual(commands["op"], {"from": {"session": "deny"}})
 
     def test_secret_variables_are_stripped_whatever_their_case(self):
-        environment = self.profile["environment"]
-        self.assertEqual(environment["deny_vars"], SECRET_VARIABLES)
-        self.assertIs(environment["case_insensitive_vars"], True)
+        for name in self.PROFILE_NAMES:
+            with self.subTest(name):
+                environment = load(name)["environment"]
+                self.assertEqual(environment["deny_vars"], SECRET_VARIABLES)
+                self.assertIs(environment["case_insensitive_vars"], True)
 
 
 class SecretFilesTest(unittest.TestCase):

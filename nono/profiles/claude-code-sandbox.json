@@ -11,7 +11,18 @@
   "linux": {
     "af_unix_mediation": "pathname"
   },
+  "command_policies": {
+    "commands": {
+      "op": {
+        "from": {
+          "session": "deny"
+        }
+      }
+    }
+  },
   "environment": {
+    "deny_vars": ["*_TOKEN", "*_API_KEY", "*_ACCESS_KEY*", "*SECRET*", "*PASSWORD*", "*_PAT"],
+    "case_insensitive_vars": true,
     "set_vars": {
       "DOCKER_HOST": "unix:///srv/agent-docker/docker.sock",
       "DOCKER_CONFIG": "$HOME/.claude/tmp/docker"
