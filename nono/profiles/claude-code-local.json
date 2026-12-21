@@ -8,6 +8,15 @@
   "groups": {
     "include": ["java_runtime"]
   },
+  "command_policies": {
+    "commands": {
+      "op": { "from": { "session": "deny" } }
+    }
+  },
+  "environment": {
+    "deny_vars": ["*_TOKEN", "*_API_KEY", "*_ACCESS_KEY*", "*SECRET*", "*PASSWORD*", "*_PAT"],
+    "case_insensitive_vars": true
+  },
   "filesystem": {
     "read_file": [
       "$HOME/dotfiles/gitconfig",
