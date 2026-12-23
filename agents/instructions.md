@@ -27,9 +27,11 @@
 - Order: draft (`/plan-issue` or by hand) → `/review-plan` → fold accepted findings → the user's approval → `implement-plan` → `/audit-commits` → merge when the user asks. Don't skip the review or the audit, even for a small plan.
 - Record each deviation from the approved plan in the plan's `## Deviations` section when it happens, naming the commit. Keep each note exact; pass the section to the audit as the agreed deviations.
 - To merge: rebase onto main, then `git merge --ff-only`, then delete the branch. Never create a merge commit.
+- Record every check only the user can do (real device, real environment, by eye or ear) in `docs/manual-checks.md`: what to check, steps, expected result, and the plan or commit. Never mark one verified without evidence.
 
 ## Claims and Verification
 - Never assert that a platform API, config option, or behavior works a certain way without verifying it first (decompile the jar, read the source, or run a spike). If verification isn't possible, label the statement explicitly as an unverified assumption.
+- Check a subagent's claims against the source before acting on or reporting them.
 - Before diagnosing an environment/build failure from scratch (permission errors, sandbox denials, tool crashes), check the project's AGENTS.md/CONTRIBUTING.md for a documented known-issue section on it first.
 
 ## Environment Constraints
@@ -59,6 +61,9 @@
 - When in doubt between two tiers, take the cheaper one; escalate only if it fails.
 - Delegate anything expected to produce large intermediate output, even if it could be done inline.
 - Keep inline: small targeted edits, judgment-heavy work that depends on context, anything with commit authority.
+
+## Skills and commands
+- Edit skills in `~/dotfiles/agents/skills/` and commands in `~/dotfiles/agents/command-definitions/`. Never edit `~/dotfiles/agents/build/` (generated) or create files directly in `~/.claude`.
 
 ## Tooling
 - Runtimes: `mise`
