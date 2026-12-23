@@ -12,6 +12,7 @@
 - One test, one implementation, one commit per increment.
 - In a plan, mark a cycle as a guard (not red) when an earlier cycle's implementation already covers it.
 - When planning a multi-commit change, keep the full suite green at every commit. If a guard or test would fail until later commits land, parametrise it (e.g. per page or module) so each commit passes on its own.
+- For repeated or soak test runs, don't use `-q`; log the full output, including random seeds.
 - Before assuming an object (e.g. a Context or runner) exists in a code path, check the call site.
 
 ## Workflow
@@ -37,6 +38,7 @@
 ## Environment Constraints
 - You are sandboxed and cannot access certain files and directories. If something needs file or directory access and permission is blocked, stop and ask the user to run the single command in their terminal rather than retrying.
 - On macOS, BSD sed -i edits are unreliable. Use the Edit tool, or a short Python script for bulk edits.
+- After any bulk replace, read the diff before running tests.
 
 ## Secrets
 - Never read secret files (`.env` and `.envrc` files, private keys, credential files in the home folder) or run commands that print secrets (`op`, `security find-generic-password`, token-printing commands).
