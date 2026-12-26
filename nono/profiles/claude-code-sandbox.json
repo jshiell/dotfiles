@@ -50,6 +50,7 @@
       "$HOME/.config/gh",
       "$HOME/.agents/skills",
       "$HOME/.gradle",
+      "$HOME/.local/share/agent-memory",
       "$HOME/.m2",
       "$HOME/dotfiles/agents"
     ],
