@@ -35,7 +35,8 @@
       "$HOME/.config/gh/config.yml",
       "$HOME/.local/share/mise",
       "/etc/claude-code",
-      "/usr/libexec/docker/cli-plugins"
+      "/usr/libexec/docker/cli-plugins",
+      "$HOME/Projects/agent-memory"
     ],
     "unix_socket_dir": [
       "$HOME/.ssh/agent",

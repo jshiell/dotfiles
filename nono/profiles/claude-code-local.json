@@ -51,7 +51,8 @@
     "read": [
       "$HOME/.config/ccstatusline",
       "$HOME/.local/share/mise",
-      "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t"
+      "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t",
+      "$HOME/Projects/agent-memory"
     ],
     "allow": [
       "$HOME/.config/gh",
