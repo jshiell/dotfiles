@@ -181,6 +181,10 @@ class SecretCommandTest(HookTestCase):
         self.assert_commands_refused(("# note \\\nop read x", "# note \\\ncat .env"))
         self.assert_commands_allowed(("ls # note \\\nls",))
 
+    def test_quoted_separator_does_not_hide_a_file(self):
+        self.assert_commands_refused(("grep '' .env", "grep ';' .env"))
+        self.assert_commands_allowed(("grep '' notes.txt", "git commit --allow-empty -m ''"))
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 

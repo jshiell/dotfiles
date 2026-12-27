@@ -218,7 +218,7 @@ def simple_commands(script):
     for token in lexer:
         if REDIRECT.fullmatch(token):
             operator = token
-        elif not token.strip(SEPARATOR_CHARACTERS):
+        elif token and not token.strip(SEPARATOR_CHARACTERS):
             yield words, redirects
             words, redirects, operator = [], [], None
         elif operator:
@@ -330,7 +330,8 @@ def command_refusal(script, cwd):
                 if reason:
                     return reason
             harmless = any(command == h or command.startswith(h + " ") for h in HARMLESS_COMMANDS)
-        named = [] if harmless else words[1:] + [target for operator, target in redirects if operator != "<<<"]
+        # The first word is checked too: a quoted `;` is taken for a separator, making a file look like a command.
+        named = [] if harmless else words + [target for operator, target in redirects if operator != "<<<"]
         named += [target for operator, target in redirects if operator in ("<", "<>")]
         for word in named:
             if is_secret_word(word, cwd):
