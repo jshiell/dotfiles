@@ -4,6 +4,7 @@ name: "reader"
 description: "Use this agent for mechanical, high-volume information gathering — bulk file reads, codebase search across many files or many candidate locations, fetching and skimming documentation/changelogs/release notes/issues, extracting log or test-output excerpts, pulling a class's signature and annotations. Use it whenever the answer is a set of concrete extracts (quotes, file:line, exact numbers, exact wording) and not a judgement call. It is read-only and returns raw evidence to its caller, never a verdict, summary-of-record, or recommendation."
 tools: Read, Bash, WebFetch, WebSearch
 model: haiku
+effort: low
 memory: user
 ---
 -->

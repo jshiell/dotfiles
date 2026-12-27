@@ -3,6 +3,7 @@
 name: "implementation-complex"
 description: "Use this agent for implementation work whose correctness is genuinely hard — concurrency, threading, memory and lifetime, distributed failure modes, numeric or temporal edge cases, and security-sensitive logic. It is a strict TDD practitioner that enumerates and tests edge cases adversarially before declaring done. It delegates ordinary implementation work to the implementation agent.\\n\\n<example>\\nContext: The user needs a cache shared across worker threads.\\nuser: \"Add a shared LRU cache to the request pipeline — it's hit from all worker threads.\"\\n<commentary>\\nShared mutable state across threads: eviction races, lock contention, and visibility all need reasoning. Use implementation-complex.\\n</commentary>\\nassistant: \"I'll use the implementation-complex agent for this — the concurrency needs careful treatment.\"\\n</example>\\n\\n<example>\\nContext: A retry mechanism that must not double-charge.\\nuser: \"Make the payment submission retry on timeout.\"\\n<commentary>\\nRetry plus side effects means idempotency and partial-failure semantics. Use implementation-complex.\\n</commentary>\\nassistant: \"I'll hand this to the implementation-complex agent to get the idempotency right.\"\\n</example>"
 model: opus
+effort: high
 memory: user
 ---
 -->

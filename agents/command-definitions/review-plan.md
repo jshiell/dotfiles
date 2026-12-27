@@ -24,8 +24,8 @@ If no target was given, review the plan for the work in this conversation — th
 most recently drafted here, or the most relevant file in the repo's `docs/plans/`. If several plans could be
 meant, name the candidates and ask which rather than guessing.
 
-<!--only:claude-->Delegate to the `plan-reviewer` agent via the Agent tool (`subagent_type: "plan-reviewer"`,
-`model: "opus"` for a substantial plan, otherwise its own default).<!--/only--><!--only:opencode-->Delegate to the `plan-reviewer` agent via the task tool (`subagent_type: "plan-reviewer"`).<!--/only--><!--only:codex-->Delegate to the `plan-reviewer` agent via natural-language delegation ("spawn a subagent to review the
+<!--only:claude-->Delegate to the `plan-reviewer` agent via the Agent tool (`subagent_type: "plan-reviewer"`),
+without a `model` override: it defaults to Opus.<!--/only--><!--only:opencode-->Delegate to the `plan-reviewer` agent via the task tool (`subagent_type: "plan-reviewer"`).<!--/only--><!--only:codex-->Delegate to the `plan-reviewer` agent via natural-language delegation ("spawn a subagent to review the
 plan, using the `plan-reviewer` agent definition").<!--/only--> It can read and search the repo but cannot run
 commands, so give it:
 

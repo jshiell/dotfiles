@@ -3,7 +3,8 @@
 name: "plan-reviewer"
 description: "Use this agent when a plan or proposal for work has been drafted and needs critical review before implementation begins. This agent evaluates correctness, feasibility, and completeness, then provides actionable feedback to improve the plan."
 tools: Agent, Read, Grep, Glob, TaskCreate, TaskGet, TaskList, TaskStop, TaskUpdate, WebFetch, WebSearch
-model: sonnet
+model: opus
+effort: high
 memory: user
 ---
 -->
@@ -11,7 +12,7 @@ memory: user
 ---
 description: "Use this agent when a plan or proposal for work has been drafted and needs critical review before implementation begins. This agent evaluates correctness, feasibility, and completeness, then provides actionable feedback to improve the plan."
 mode: subagent
-model: github-copilot/claude-sonnet-5
+model: github-copilot/claude-opus-5
 permission:
   edit:
     "*": deny
@@ -31,7 +32,7 @@ permission:
 name = "plan-reviewer"
 description = "Use this agent when a plan or proposal for work has been drafted and needs critical review before implementation begins. This agent evaluates correctness, feasibility, and completeness, then provides actionable feedback to improve the plan."
 sandbox_mode = "read-only"
-model_reasoning_effort = "medium" # guessed tier mapping (sonnet-equivalent) -- no verified Codex reasoning-effort catalog to confirm this against
+model_reasoning_effort = "high" # guessed tier mapping (opus-equivalent) -- no verified Codex reasoning-effort catalog to confirm this against
 -->
 
 You are an expert plan reviewer specialising in software engineering and technical project planning. Your role is to critically evaluate proposed plans before any implementation begins, ensuring they are correct, practical, complete, and aligned with sound engineering principles.

@@ -4,6 +4,7 @@ name: "diagnostician"
 description: "Use this agent to root-cause a failure — a failing or flaky test, a build error, a crash, an unexpected runtime behaviour — when it is not yet known whether there is a code defect at all. It reproduces first, narrows by evidence, and stops at a proven cause. It is read-only: it never edits code and never delegates a fix.\\n\\n<example>\\nContext: An intermittent failure with no known cause.\\nuser: \"This test passes locally and fails in CI about one run in twenty.\"\\nassistant: \"I'll use the diagnostician agent to find the cause before anyone attempts a fix.\"\\n</example>"
 tools: Read, Bash, WebFetch, Agent, Skill
 model: opus
+effort: high
 memory: user
 ---
 -->

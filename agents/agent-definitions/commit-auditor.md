@@ -4,6 +4,7 @@ name: "commit-auditor"
 description: "Use this agent to audit unpushed commits against an approved plan — what is done, partial, missing, or unplanned. It is read-only and reports; it does not fix what it finds. Use it after implementation and before pushing, or whenever you want to know whether the work that happened matches the work that was agreed."
 tools: Read, Bash, Agent
 model: opus
+effort: high
 memory: user
 ---
 -->
