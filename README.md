@@ -8,13 +8,24 @@ For a new Mac, try [the bootstrap](https://github.com/jshiell/mac-bootstrap).
 
 ### Bootstrap
 
-Symlinking is handled either by the `Makefile` in this repo or by the separate [mac-bootstrap](https://github.com/jshiell/mac-bootstrap) Ansible project.
+`make install` links the files into place. On a new Mac, [mac-bootstrap](https://github.com/jshiell/mac-bootstrap) clones this repo and runs it for you.
 
 ```
-git clone git@github.com:jshiell/dotfiles.git ~/dotfiles
+git clone --recurse-submodules git@github.com:jshiell/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 make install
 ```
+
+The Vim plugins are submodules. If they are missing from an existing clone, run `git submodule update --init`.
+
+`make install` runs a script from `agents/scripts/`, and sandboxed Claude can edit everything in `~/dotfiles/agents`. Before running it again, check for changes you did not make:
+
+```
+git diff HEAD -- agents
+git status --short --ignored agents
+```
+
+`agents/build/` holds generated files, so expect to see it listed as ignored. Look into anything else that is.
 
 `make status` shows the current state of all managed symlinks. `make uninstall` removes them.
 
@@ -154,26 +165,37 @@ sudo journalctl _UID=$(id -u agentdocker)
 
 The second command shows its logs.
 
+### The `tdd` skill
+
+The agent instructions and the `implement-plan` skill use a `tdd` skill that is not in this repo. It comes from [mattpocock/skills](https://github.com/mattpocock/skills). opencode also reads Claude's skills, so install it for Claude and Codex:
+
+```
+npx skills@latest add mattpocock/skills --skill tdd -g -a claude-code -a codex
+```
+
 ### Shell (Zsh)
 
-`~/.zshrc` symlinks to `zsh/zshrc`, which resolves its own location through symlinks and then sources every `*.zsh` file in the same directory alphabetically. Each file is responsible for a single tool or concern:
+`~/.zshrc` symlinks to `zsh/zshrc`, which resolves its own location through symlinks and then sources every `*.zsh` file in the same directory, in name order. The Homebrew file starts with a number so that it loads first, as other files look for tools it puts on the `PATH`. Each file is responsible for a single tool or concern:
 
 | File | Purpose |
 |---|---|
-| `brew.zsh` | Homebrew path setup (Linux/Intel/ARM), `bat` and `prettyping` aliases |
+| `00-brew.zsh` | Homebrew path setup (Linux/Intel/ARM) |
+| `aliases.zsh` | Uses `bat` for `cat` and `prettyping` for `ping`, if installed |
 | `config.zsh` | History, keybindings, completions |
 | `editor.zsh` | Sets `$EDITOR` |
 | `gpg.zsh` | Sets `GPG_TTY` for pinentry |
+| `hass.zsh` | Runs `hass-cli` with the Home Assistant address and token from 1Password |
 | `mise.zsh` | [mise](https://mise.jdx.dev/) polyglot version manager |
 | `nono.zsh` | Runs `claude` and `opencode` in a [nono](https://github.com/nolabs-ai/nono) sandbox, only from allowed folders, and `claude-host` without one |
+| `op.zsh` | 1Password CLI completions |
 | `rustup.zsh` | Cargo `bin` path |
 | `starship.zsh` | [Starship](https://starship.rs/) prompt init |
-| `znap.zsh` | [Znap](https://github.com/marlonrichert/zsh-snap) plugin manager; loads ohmyzsh plugins and zsh-syntax-highlighting |
+| `znap.zsh` | [Znap](https://github.com/marlonrichert/zsh-snap) plugin manager; loads ohmyzsh plugins, zsh-syntax-highlighting, zsh-completions and zsh-fzf-history-search |
 | `zoxide.zsh` | [zoxide](https://github.com/ajeetdsouza/zoxide) smart `cd` init |
 
 ### Prompt
 
-Configured via `starship.toml` using the `gruvbox_dark` preset. Starship is initialised last, after the Znap/ohmyzsh stack, so it takes precedence over any ohmyzsh theme.
+Configured via `starship.toml` using the `gruvbox_dark` preset. Starship loads before Znap, which skips its own theme when Starship is installed.
 
 ### Vim
 
@@ -181,7 +203,6 @@ Configured via `starship.toml` using the `gruvbox_dark` preset. Starship is init
 
 - `vim-colors-solarized` — colour scheme
 - `vim-airline` + `vim-airline-themes` — status bar
-- `command-t` — fuzzy file finder
 
 ### Helix
 
