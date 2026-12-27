@@ -305,6 +305,20 @@ class SecretCommandTest(HookTestCase):
             )
         )
 
+    def test_git_log_without_a_patch_may_name_a_secret(self):
+        self.assert_commands_allowed(
+            (
+                "git log -- .env",
+                "git log --oneline -5 --follow -- .env",
+                "git log --all --full-history -- .env",
+                "git log --diff-filter=A -- .env",
+                "git --no-pager log -- .env",
+            )
+        )
+        self.assert_commands_refused(
+            ("git log -p -- .env", "git log -s -p -- .env", "git log -U3 -- .env", "git diff .env")
+        )
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 

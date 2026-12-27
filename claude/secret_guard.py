@@ -84,6 +84,12 @@ SECRET_COMMANDS = (
 HARMLESS_COMMANDS = ("echo", "printf", "ls", "stat", "touch", "test", "[", "[[", "git rm", "git check-ignore")
 # Options that make `find` run a command or read a file.
 FIND_ACTIONS = ("-exec", "-execdir", "-ok", "-okdir", "-files0-from")
+# The `git log` options known to show no file contents.
+NAME_ONLY_LOG_OPTION = re.compile(
+    r"--|-s|-\d+|-n\d+"
+    r"|--(oneline|stat|follow|all|name-only|name-status|full-history|graph|decorate|reverse|no-patch)"
+    r"|--(format|pretty|since|until|author|max-count|diff-filter)=.*"
+)
 # Words that run the rest of the line, with their options that take a value.
 WRAPPERS = {
     **{word: () for word in ("if", "then", "else", "elif", "while", "until", "do", "!", "{")},
@@ -303,7 +309,10 @@ def lists_names_only(words):
     """Whether a command shows the names of files but nothing in them."""
     if os.path.basename(words[0]) == "find":
         return not any(word in FIND_ACTIONS for word in words)
-    return without_leading_options(words)[:2] == ["git", "ls-files"]
+    command = without_leading_options(words)
+    if command[:2] == ["git", "log"]:
+        return all(NAME_ONLY_LOG_OPTION.fullmatch(word) for word in command if word.startswith("-"))
+    return command[:2] == ["git", "ls-files"]
 
 
 def without_options(words):
