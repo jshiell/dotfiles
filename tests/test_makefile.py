@@ -37,6 +37,7 @@ class GeneratorTest(unittest.TestCase):
 AGENT_LINKS = [".claude/agents/reader.md", ".config/opencode/agents/reader.md", ".codex/agents/reader.toml"]
 COMMAND_LINKS = [".claude/commands/merge.md", ".config/opencode/commands/merge.md", ".codex/prompts/merge.md"]
 GENERATED_LINKS = AGENT_LINKS + COMMAND_LINKS
+SKILL_LINKS = [".claude/skills/verify", ".agents/skills/verify", ".codex/skills/verify"]
 LONG_AGO = 946684800  # 2000-01-01, older than anything in the repo
 
 
@@ -181,6 +182,55 @@ class LinksTest(unittest.TestCase):
 
     def test_install_ends_with_done_when_everything_is_linked(self):
         self.assertEqual(self.make("install").splitlines()[-1], "Done.")
+
+    def install_then_delete_sources(self):
+        self.make("install")
+        (self.copy / "agents/agent-definitions/reader.md").unlink()
+        (self.copy / "agents/command-definitions/merge.md").unlink()
+        shutil.rmtree(self.copy / "agents/skills/verify")
+        (self.copy / "nono/profiles/opencode-sandbox.json").unlink()
+        return GENERATED_LINKS + SKILL_LINKS + [".config/nono/profiles/opencode-sandbox.json"]
+
+    def add_things_that_are_not_ours(self):
+        """Fills the skill folder with things that only look like links of ours to deleted files."""
+        skills = ".claude/skills"
+        (self.home / skills / "my-own").mkdir(parents=True)
+        similar_folder = self.copy.with_name(self.copy.name + "-old") / "agents/skills/similar"
+        similar_folder.mkdir(parents=True)
+        self.link(f"{skills}/similar", similar_folder)
+        self.link(f"{skills}/relative", "../../../dotfiles/agents/skills/relative")
+        self.link(f"{skills}/dotted", f"{self.copy}/../elsewhere/dotted")
+        self.link(f"{skills}/my-alias", self.copy / "agents/skills/verify")
+        return [f"{skills}/{name}" for name in ("my-own", "similar", "relative", "dotted", "my-alias")]
+
+    def test_install_removes_links_to_deleted_files(self):
+        stale = self.install_then_delete_sources()
+
+        lines = self.make("install").splitlines()
+
+        for name in stale:
+            with self.subTest(name=name):
+                self.assertFalse(os.path.lexists(self.home / name), "still there")
+                self.assertIn(f"Removing {self.home / name} (no longer in this repo)", lines)
+
+    def test_install_keeps_things_that_are_not_ours(self):
+        kept = self.add_things_that_are_not_ours()
+
+        self.make("install")
+
+        for name in kept:
+            with self.subTest(name=name):
+                self.assertTrue(os.path.lexists(self.home / name), "removed")
+
+    def test_dry_run_changes_nothing(self):
+        self.install_then_delete_sources()
+        shutil.copy2(REPO / "agents/command-definitions/next.md", self.copy / "agents/command-definitions")
+        root = self.copy.parent
+        before = sorted(root.rglob("*"))
+
+        self.make("-n", "install")
+
+        self.assertEqual(sorted(root.rglob("*")), before)
 
 
 if __name__ == "__main__":

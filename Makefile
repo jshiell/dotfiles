@@ -93,8 +93,37 @@ link_state() { \
 }
 endef
 
+# The folders whose contents follow the files in this repo, so links there can outlive their file.
+LINK_DIRS := \
+	$(NONO_PROFILE_DIR) \
+	$(CLAUDE_AGENT_DIR) $(OPENCODE_AGENT_DIR) $(CODEX_AGENT_DIR) \
+	$(CLAUDE_COMMAND_DIR) $(OPENCODE_COMMAND_DIR) $(CODEX_COMMAND_DIR) \
+	$(CLAUDE_SKILL_DIR) $(AGENTS_SKILL_DIR) $(CODEX_SKILL_DIR)
+
+# Shell function: prints our links to files that have since been deleted from this repo, one per line.
+# Every link made in LINK_DIRS has its target's name; one that does not is an alias you made yourself.
+define STALE_LINKS
+stale_links() { \
+	for link in $(addsuffix /*,$(LINK_DIRS)); do \
+		if [ -L "$$link" ] && $(call IS_OURS,$$link) \
+			&& [ "$$(basename "$$link")" = "$$(basename "$$(readlink "$$link")")" ]; then \
+			case " $(LINKS) " in *" $$link "*) ;; *) echo "$$link" ;; esac; \
+		fi; \
+	done; \
+}
+endef
+
+define REMOVE_STALE_LINKS
+$(STALE_LINKS); \
+stale_links | while IFS= read -r link; do \
+	echo "Removing $$link (no longer in this repo)"; \
+	rm "$$link"; \
+done
+endef
+
 .PHONY: install
 install: $(LINKS) ## Symlink all dotfiles into place
+	@$(REMOVE_STALE_LINKS)
 	@$(LINK_STATE); \
 	skipped=0; \
 	for link in $(LINKS); do \
