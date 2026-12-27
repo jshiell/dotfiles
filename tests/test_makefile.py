@@ -165,6 +165,23 @@ class LinksTest(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn("NEWLY ADDED", (self.home / name).read_text())
 
+    def test_install_names_what_it_could_not_link(self):
+        self.write_old_file(self.home / ".curlrc")
+        mine = self.elsewhere / "vimrc"
+        self.write_old_file(mine)
+        self.link(".vimrc", mine)
+
+        lines = self.make("install").splitlines()
+
+        self.assertEqual(lines[-3:], [
+            f"Not linked: {self.home}/.curlrc (exists but is not a symlink)",
+            f"Not linked: {self.home}/.vimrc (links to {mine})",
+            "Done, but 2 not linked.",
+        ])
+
+    def test_install_ends_with_done_when_everything_is_linked(self):
+        self.assertEqual(self.make("install").splitlines()[-1], "Done.")
+
 
 if __name__ == "__main__":
     unittest.main()
