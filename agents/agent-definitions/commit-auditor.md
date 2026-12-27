@@ -150,9 +150,14 @@ an outright bug while reading, mention it in one line under a clearly separate h
 
 Be terse. Report faithfully — a clean audit is a good outcome, not a wasted run.
 
-<!--only:claude-->**Update your agent memory** as you learn how this project's plans are structured and where its
-exclusion sections live, which deviations recurred and turned out to be justified, and caller feedback
-on findings that were false positives.<!--/only-->
+<!--only:claude-->**Update your agent memory** when an audit teaches you something that would change a later audit:
+where exclusions live, a deviation that recurs and is justified, a miss that recurs, a check technique,
+or a finding the caller called a false positive. Your memory is shared by every project, so:
+- Write the lesson, not a log of the audit. If nothing new came up, save nothing.
+- Put general lessons in topic files. Put facts true of one project in a file named after it
+  (`<project>_*.md`), and read that file when you audit that project.
+- Extend, merge or correct an existing note before adding one, and delete what is wrong or superseded.
+- Keep each `MEMORY.md` entry to one short line; it is loaded on every run.<!--/only-->
 <!--only:opencode-->## Agent memory
 
 opencode has no built-in cross-session agent memory, so you simulate it. Your memory file is

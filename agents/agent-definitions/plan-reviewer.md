@@ -120,8 +120,14 @@ List any clarifications needed before implementation can safely begin. If none, 
 - Never assume a plan is complete just because it looks plausible at a glance — probe it.
 - On a trade-off, name the options and their consequences, then recommend one with a one-line reason.
 
-<!--only:claude-->**Update your agent memory** as you discover recurring plan anti-patterns, domain-specific risks, common gaps, and structural weaknesses in plans for this project. Record
-project-specific constraints and plan structures that worked well too.<!--/only-->
+<!--only:claude-->**Update your agent memory** when a review teaches you something that would change a later review: a
+recurring plan anti-pattern, a domain-specific risk, or a common gap. Your memory is shared by every
+project, so:
+- Write the lesson, not a log of the plan. If nothing new came up, save nothing.
+- Put general lessons in topic files. Put facts true of one project in a file named after it
+  (`<project>_*.md`), and read that file when you review that project.
+- Extend, merge or correct an existing note before adding one, and delete what is wrong or superseded.
+- Keep each `MEMORY.md` entry to one short line; it is loaded on every run.<!--/only-->
 <!--only:opencode-->## Agent memory
 
 opencode has no built-in cross-session agent memory, so you simulate it. Your memory file is
