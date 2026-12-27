@@ -69,5 +69,21 @@ class HassCliTest(unittest.TestCase):
         self.assertEqual(self.op_calls(), [])
 
 
+class LoadOrderTest(unittest.TestCase):
+    def test_homebrew_file_loads_first(self):
+        files = list(ZSH_DIR.glob("*.zsh"))
+        homebrew = [f.name for f in files if "HOMEBREW_BASE_PATH=" in f.read_text()]
+        numbered = [f.name for f in files if f.name[0].isdigit()]
+        self.assertEqual(len(homebrew), 1)
+        self.assertEqual(numbered, homebrew)
+
+        locales = subprocess.run(["locale", "-a"], capture_output=True, text=True, check=True).stdout.split()
+        script = 'cd "$1"; shift; for LC_ALL; do files=(*.zsh); print -r -- "$LC_ALL $files[1]"; done'
+        first_files = subprocess.run(
+            ["zsh", "-fc", script, "-", str(ZSH_DIR), *locales], capture_output=True, text=True, check=True,
+        ).stdout.splitlines()
+        self.assertEqual(first_files, [f"{locale} {homebrew[0]}" for locale in locales])
+
+
 if __name__ == "__main__":
     unittest.main()

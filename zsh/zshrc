@@ -21,7 +21,6 @@ autoload colors && colors
 
 export PATH="$HOME/bin:$PATH"
 
-typeset -U ZSH_CONFIG_FILES
 _ZSH_CONFIG_FILES=($_ZSH_CONFIG_DIR/*.zsh)
 
 for ZSH_CONFIG_FILE in ${_ZSH_CONFIG_FILES}; do
