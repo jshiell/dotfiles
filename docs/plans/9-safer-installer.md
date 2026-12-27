@@ -98,8 +98,8 @@ Each is a recommendation, open to change at approval.
 - After `~/dotfiles` is moved, `make install` relinks current files. Links to files already deleted from the repo stay, and are not reported.
 - If `~/dotfiles` is itself a link, macOS might see a different path depending on how `make` is run, and show our links as `other`. They would be left alone. Linux always uses the resolved path. This is unverified on macOS.
 - `make -B install` still replaces your files, as `-B` forces every rule to run.
-- A link you made in one of the managed folders is removed as a leftover if it points at something in this repo that `make` does not link and has the same name. Only the link is lost. Found by the audit.
-- `make -f ~/dotfiles/Makefile`, run from another folder, treats that folder as the repo, so it could remove links of yours that point into it. Run `make` from `~/dotfiles`, or with `-C`. Found by the audit.
+- Broken links made by versions of this repo from before `agents/build/` existed are not removed as leftovers, or reported. This Linux machine has none; the Mac is unchecked.
+- `make -f ~/dotfiles/Makefile`, run from another folder, treats that folder as the repo, so `uninstall` could remove links of yours that point into it, if they have names we use. Run `make` from `~/dotfiles`, or with `-C`. Found by the audit.
 - A file of yours already replaced by an earlier `make install` cannot be recovered by this plan.
 - macOS ships GNU Make 3.81. The syntax planned is meant to work there, but that is unverified. Acceptance step 1 checks it, using a temporary home folder.
 - Home folder paths containing spaces do not work, as today.
@@ -118,3 +118,5 @@ After merging, on each machine, pull into `~/dotfiles` and check `agents/` as th
 None. The one existing test in `tests/test_makefile.py` builds generated files directly and checks no messages.
 
 ## Deviations
+
+- **Decision 4, narrowed after the merge.** A leftover must also point into `agents/build/`, `agents/skills/` or `nono/profiles/`, the only folders its links come from. Before, a link you made to anything else in the repo was removed if it had the same name. Found by the audit, agreed by the user. Commit: "Keep your own links into other parts of the repo".

@@ -101,11 +101,15 @@ LINK_DIRS := \
 	$(CLAUDE_SKILL_DIR) $(AGENTS_SKILL_DIR) $(CODEX_SKILL_DIR)
 
 # Shell function: prints our links to files that have since been deleted from this repo, one per line.
-# Every link made in LINK_DIRS has its target's name; one that does not is an alias you made yourself.
+# Every link made in LINK_DIRS points into one of the folders in IS_FROM_LINK_SOURCE and has its target's
+# name; one that does not is a link you made yourself.
+IS_FROM_LINK_SOURCE = case "$$(readlink "$(1)")" in \
+	"$(DOTFILES)"/agents/build/*|"$(DOTFILES)"/agents/skills/*|"$(DOTFILES)"/nono/profiles/*) true ;; *) false ;; esac
+
 define STALE_LINKS
 stale_links() { \
 	for link in $(addsuffix /*,$(LINK_DIRS)); do \
-		if [ -L "$$link" ] && $(call IS_OURS,$$link) \
+		if [ -L "$$link" ] && $(call IS_OURS,$$link) && $(call IS_FROM_LINK_SOURCE,$$link) \
 			&& [ "$$(basename "$$link")" = "$$(basename "$$(readlink "$$link")")" ]; then \
 			case " $(LINKS) " in *" $$link "*) ;; *) echo "$$link" ;; esac; \
 		fi; \

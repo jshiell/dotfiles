@@ -201,7 +201,9 @@ class LinksTest(unittest.TestCase):
         self.link(f"{skills}/relative", "../../../dotfiles/agents/skills/relative")
         self.link(f"{skills}/dotted", f"{self.copy}/../elsewhere/dotted")
         self.link(f"{skills}/my-alias", self.copy / "agents/skills/verify")
-        return [f"{skills}/{name}" for name in ("my-own", "similar", "relative", "dotted", "my-alias")]
+        (self.copy / "private/unmanaged").mkdir(parents=True)
+        self.link(f"{skills}/unmanaged", self.copy / "private/unmanaged")
+        return [f"{skills}/{name}" for name in ("my-own", "similar", "relative", "dotted", "my-alias", "unmanaged")]
 
     def test_install_removes_links_to_deleted_files(self):
         stale = self.install_then_delete_sources()

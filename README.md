@@ -29,7 +29,7 @@ git status --short --ignored agents
 
 A link is ours if it points into the folder you run `make` from. `make install` leaves your own files, and working links to somewhere else, and names them at the end. It replaces a broken link that has a name we use. To let it link one it left, move yours aside and run it again.
 
-Both `make install` and `make uninstall` remove links to files since deleted from this repo, but only among the nono profiles, agents, commands and skills. They also remove a link you made there yourself, if it points at something in this repo that `make` does not link and has the same name. If something else is dropped, such as `helix`, remove its link yourself. `make uninstall` leaves your own files and links to somewhere else.
+Both `make install` and `make uninstall` remove links to files since deleted from this repo, but only among the nono profiles, agents, commands and skills. If something else is dropped, such as `helix`, remove its link yourself. `make uninstall` leaves your own files and links to somewhere else.
 
 `make status` shows the state of each link:
 
@@ -40,7 +40,7 @@ Both `make install` and `make uninstall` remove links to files since deleted fro
 | `other` | Points somewhere else |
 | `err` | A file or folder is there instead of a link |
 | `miss` | Nothing is there |
-| `old` | Points into this folder, but is not one of the links `make` manages now, usually because its file was deleted. The next `make install` removes it |
+| `old` | Points to a file deleted from this repo. The next `make install` removes it |
 
 ### Git
 
