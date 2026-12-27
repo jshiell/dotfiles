@@ -96,8 +96,37 @@ WRAPPERS = {
     "stdbuf": ("-i", "-o", "-e"),
     "xargs": ("-I", "-n", "-P", "-L", "-E", "-d", "-s"),
 }
-# Options that may come before the subcommand, each taking a value.
-GLOBAL_OPTIONS = {"git": ("-C", "-c"), "kubectl": ("-n", "--namespace", "--context")}
+# Options whose value is the next word. Missing one can hide the subcommand after it.
+VALUE_OPTIONS = {
+    "git": ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"),
+    "aws": (
+        "--profile",
+        "--region",
+        "--output",
+        "--endpoint-url",
+        "--query",
+        "--color",
+        "--ca-bundle",
+        "--cli-read-timeout",
+        "--cli-connect-timeout",
+        "--cli-binary-format",
+        "--cli-error-format",
+    ),
+    "gcloud": (
+        "--project",
+        "--account",
+        "--configuration",
+        "--format",
+        "--verbosity",
+        "--impersonate-service-account",
+        "--billing-project",
+        "--flags-file",
+        "--flatten",
+        "--access-token-file",
+        "--trace-token",
+    ),
+    "kubectl": ("-n", "--namespace", "--context", "--cluster", "--user", "-l", "--selector", "-o", "--output"),
+}
 SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
 ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
 REDIRECT = re.compile(r"<<<|<>|<&|<|>>|>&|>\||>|&>>|&>")
@@ -251,9 +280,11 @@ def strip_wrappers(words):
 
 
 def normalise(words):
+    """The command without its folder or the options before its subcommand."""
     name, arguments = os.path.basename(words[0]), words[1:]
-    while arguments and arguments[0] in GLOBAL_OPTIONS.get(name, ()):
-        arguments = arguments[2:]
+    while arguments and arguments[0].startswith("-"):
+        takes_value = arguments[0] in VALUE_OPTIONS.get(name, ())
+        arguments = arguments[2 if takes_value else 1 :]
     return " ".join([name, *arguments])
 
 

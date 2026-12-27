@@ -205,6 +205,20 @@ class SecretCommandTest(HookTestCase):
             )
         )
 
+    def test_options_before_the_subcommand_are_skipped(self):
+        self.assert_commands_refused(
+            (
+                "git --no-pager credential fill",
+                "git --no-pager config --get-all credential.helper",
+                "aws --profile x configure get aws_secret_access_key",
+                "aws --region=eu configure export-credentials",
+                "gcloud --project x auth print-access-token",
+                "gcloud --impersonate-service-account sa@x auth print-access-token",
+                "kubectl --namespace=prod get secret db",
+            )
+        )
+        self.assert_commands_allowed(("git --no-pager log", "aws --profile x configure get region"))
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 
