@@ -20,8 +20,8 @@ Root-cause a failure. Diagnosis only — no fix is applied by this command.
 
 **Failure:** $ARGUMENTS
 
-<!--only:claude-->Delegate to the `diagnostician` agent via the Agent tool (`subagent_type: "diagnostician"`). It is
-read-only and stops at a proven cause.<!--/only--><!--only:opencode-->Delegate to the `diagnostician` agent via the task tool (`subagent_type: "diagnostician"`). It is
+<!--only:claude-->Delegate to the `diagnostician` agent via the Agent tool (`subagent_type: "diagnostician"`),
+without a `model` override: its definition sets Opus. It is read-only and stops at a proven cause.<!--/only--><!--only:opencode-->Delegate to the `diagnostician` agent via the task tool (`subagent_type: "diagnostician"`). It is
 read-only and stops at a proven cause.<!--/only--><!--only:codex-->Delegate to the `diagnostician` agent via natural-language delegation ("spawn a subagent for diagnosis,
 using the `diagnostician` agent definition"). It is read-only and stops at a proven cause.<!--/only-->
 
@@ -35,9 +35,9 @@ Require of it:
 - suspect the environment — sandbox, permissions, toolchain, test harness — before the code
 - every claim carries evidence (`file:line`, command output) or the word "unverified"
 
-When it reports back, relay the cause and its confidence. Then, and only then, decide the fix: dispatch
-to `implementation` if ordinary, or `implementation-complex` if it turns on concurrency, lifetime,
+When it reports back, relay the cause and its confidence. Then recommend a fix and the agent to make it:
+`implementation` if ordinary, or `implementation-complex` if it turns on concurrency, lifetime,
 numeric/temporal edge cases, or security. If the cause is environmental, there may be no code fix at
 all — say so instead of inventing one.
 
-Do not fix anything before the diagnosis lands.
+Then stop and ask whether to go ahead with the fix.

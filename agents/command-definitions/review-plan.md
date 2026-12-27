@@ -32,6 +32,7 @@ commands, so give it:
 - the plan itself, or an absolute path it can read
 - the absolute paths of the files the plan touches, as starting points for checking its claims
 - the repo and the constraints that matter (toolchain, platform version, known-broken tests)
+- any platform API claims already verified, with their evidence, so it rechecks only new or changed ones
 - what has already been decided and is not up for review
 
 Ask it for: critical issues first, then gaps and risks, each with its fix. Tell it to challenge the

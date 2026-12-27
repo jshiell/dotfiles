@@ -1,7 +1,7 @@
 <!-- frontmatter:claude
 ---
 description: Establish whether a platform API is the right one to use, and how the platform itself does it
-argument-hint: "<the API or the question>"
+argument-hint: "<the API, the question, or a plan to check>"
 ---
 -->
 <!-- frontmatter:opencode
@@ -12,7 +12,7 @@ description: Establish whether a platform API is the right one to use, and how t
 <!-- frontmatter:codex
 ---
 description: Establish whether a platform API is the right one to use, and how the platform itself does it
-argument-hint: "<the API or the question>"
+argument-hint: "<the API, the question, or a plan to check>"
 ---
 -->
 
@@ -25,6 +25,10 @@ Answer a platform API question: is this the right API, and how does the platform
 (`subagent_type: "platform-api-researcher"`). It is read-only and cites a source for every claim.<!--/only--><!--only:codex-->Delegate to the `platform-api-researcher` agent via natural-language delegation ("spawn a subagent
 for platform API research, using the `platform-api-researcher` agent definition"). It is read-only and
 cites a source for every claim.<!--/only-->
+
+If the argument is a plan, ask for its verify-claims mode: every platform API claim in the plan marked
+VERIFIED or UNSUPPORTED, with evidence. Relay the count and each UNSUPPORTED claim, and skip the rest of
+this command.
 
 Give it: the platform and the version this project targets (or tell it to read that from the build), the
 call site or the job to be done, and what has already been established so it does not re-derive it.

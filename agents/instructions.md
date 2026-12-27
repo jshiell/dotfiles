@@ -25,7 +25,7 @@
 ## Plan lifecycle
 - Plans live in the repo at `docs/plans/<n>-<slug>.md`, where `<n>` is one more than the highest existing number. Plan N is `docs/plans/N.md` or `docs/plans/N-*.md`; look there first. If plan mode saved the plan under another name, rename it to `<n>-<slug>.md` once it is approved.
 - Open design questions don't block a draft. Record each in the plan's `## Decisions` section with your recommended answer and a one-line rationale, then write the plan assuming those answers. The user overrides any at approval; fold overrides in before implementing.
-- Order: draft (`/plan-issue` or by hand) → `/review-plan` → fold accepted findings → the user's approval → `implement-plan` → `/audit-commits` → merge when the user asks. Don't skip the review or the audit, even for a small plan.
+- Order: draft (`/plan-text`, `/plan-issue` or by hand) → `/review-plan` → fold accepted findings → the user's approval → `implement-plan` → `/audit-commits` → merge when the user asks. Don't skip the review or the audit, even for a small plan.
 - Record each deviation from the approved plan in the plan's `## Deviations` section when it happens, naming the commit. Keep each note exact; pass the section to the audit as the agreed deviations.
 - To merge: rebase onto main, then `git merge --ff-only`, then delete the branch. Never create a merge commit.
 - Record every check only the user can do (real device, real environment, by eye or ear) in `docs/manual-checks.md`: what to check, steps, expected result, and the plan or commit. Never mark one verified without evidence.

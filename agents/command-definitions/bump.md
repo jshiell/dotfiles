@@ -20,8 +20,10 @@ Add support for a new version by replicating a previous bump commit.
 
 **Arguments:** $ARGUMENTS — the first is the target version; the second, if given, is the template commit.
 
-If no template commit was supplied, find the most recent commit that did the same job:
-`git log --oneline -20` and look for the previous version bump. State which commit you chose and why
+If no template commit was supplied, find the most recent commit that did the same job. Search the whole
+history, not just recent commits: `git log --oneline -S'<newest version supported now>'` finds the commit
+that introduced it, and `git log --oneline -- <file declaring the version>` and
+`git log --oneline -i --grep=bump --grep=upgrade` find others. State which commit you chose and why
 before proceeding — the wrong template silently produces a wrong bump.
 
 Then read the template in full — `git show <commit>` — and enumerate every file it touched and what it
