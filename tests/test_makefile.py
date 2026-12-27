@@ -290,6 +290,21 @@ class LinksTest(unittest.TestCase):
         self.assertIn(f" err  {self.home}/.curlrc (exists but is not a symlink)", lines)
         self.assertIn(f"miss  {self.home}/.gitconfig", lines)
 
+    def test_status_shows_links_to_deleted_files(self):
+        stale = self.install_then_delete_sources()
+
+        lines = self.make("status").splitlines()
+
+        for name in stale:
+            with self.subTest(name=name):
+                path = self.home / name
+                self.assertIn(f" old  {path} -> {os.readlink(path)} (no longer in this repo)", lines)
+
+    def test_status_does_not_call_your_own_things_old(self):
+        self.add_things_that_are_not_ours()
+
+        self.assertNotIn(" old  ", self.make("status"))
+
     def test_uninstall_keeps_things_that_are_not_ours(self):
         kept = self.add_things_that_are_not_ours()
 

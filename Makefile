@@ -175,6 +175,10 @@ status: ## Show the state of each managed symlink
 		else echo "miss  $$link"; \
 		fi; \
 	done
+	@$(STALE_LINKS); \
+	stale_links | while IFS= read -r link; do \
+		echo " old  $$link -> $$(readlink "$$link") (no longer in this repo)"; \
+	done
 
 .PHONY: test
 test: ## Run the tests
