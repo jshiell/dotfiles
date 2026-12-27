@@ -167,6 +167,20 @@ class SecretCommandTest(HookTestCase):
             )
         )
 
+    def test_continued_lines_are_one_command(self):
+        self.assert_commands_refused(
+            (
+                "gh auth \\\n token",
+                "kubectl -n prod \\\n get secret db",
+                "aws configure get \\\n aws_secret_access_key",
+            )
+        )
+        self.assert_commands_allowed(("git rm --cached \\\n .env", "ls -la \\\n .env"))
+
+    def test_comment_ending_in_a_backslash_does_not_continue(self):
+        self.assert_commands_refused(("# note \\\nop read x", "# note \\\ncat .env"))
+        self.assert_commands_allowed(("ls # note \\\nls",))
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 

@@ -103,6 +103,7 @@ ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
 REDIRECT = re.compile(r"<<<|<>|<&|<|>>|>&|>\||>|&>>|&>")
 SEPARATOR_CHARACTERS = ";&|()<>\n"
 HEREDOC = re.compile(r"""(?<![<\d])<<(?!<)-?[ \t]*(['"]?)([A-Za-z_][\w-]*)\1""")
+COMMENT = re.compile(r"(?:^|\s)#")
 SHELL_ON_LINE = re.compile(r"(?:^|[|;&(])\s*(?:\S*/)?(?:ba|z|da|k)?sh\b")
 
 
@@ -162,6 +163,19 @@ def extract_heredocs(script):
                 index = end + 1
         kept.append(HEREDOC.sub("", line))
     return "\n".join(kept), heredocs
+
+
+def join_continued_lines(script):
+    joined = []
+    continues = False
+    for line in script.split("\n"):
+        line = joined.pop() + line if continues else line
+        backslashes = len(line) - len(line.rstrip("\\"))
+        ends_in_backslash = backslashes % 2 == 1
+        # The shell runs the line after a comment on its own.
+        continues = ends_in_backslash and not COMMENT.search(line)
+        joined.append(line[:-1] if ends_in_backslash else line)
+    return "\n".join(joined)
 
 
 def substitutions(script):
@@ -286,6 +300,7 @@ def mentions_secret(script, cwd):
 
 def command_refusal(script, cwd):
     script, heredocs = extract_heredocs(script)
+    script = join_continued_lines(script)
     nested = list(substitutions(script))
     for line, quoted, body in heredocs:
         if SHELL_ON_LINE.search(line):
