@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Run the project's verification gate — tests, build, lint — before declaring work done. Use when finishing an increment or a task, when asked to verify/check/validate the work, or when another agent's instructions say to run the verify skill. Runs the gate the repo declares in AGENTS.md and separates new failures from a declared known-failure baseline.
+description: Run the project's verification gate — tests, build, lint — before declaring work done. Use when finishing an increment or a task, when asked to verify/check/validate the work, or when another agent's instructions say to run the verify skill.
 ---
 
 # Verify
@@ -85,8 +85,11 @@ them as a baseline, not as a pass:
 - **A baseline entry only covers what it names.** A declared failure in `CheckerFactoryCacheTest`
   says nothing about a failure in any other test, even for the same underlying cause.
 - **An undeclared failure is never baseline.** If a failure looks pre-existing but is not declared,
-  report it as new, and say you suspect it is pre-existing. Confirm by stashing and re-running, or by
-  running the gate at the branch point, if that is cheap. Never assume.
+  report it as new, and say you suspect it is pre-existing. If it is cheap,
+  confirm by running that test at the branch point in a temporary worktree
+  (`git worktree add --detach <repo>/.worktrees/baseline <commit>`, removed afterwards), which leaves
+  uncommitted work alone. It counts as pre-existing only if the failure text matches: a fresh worktree
+  lacks ignored files and can fail for its own reasons.
 
 ## 4. Report
 

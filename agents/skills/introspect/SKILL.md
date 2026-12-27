@@ -1,6 +1,6 @@
 ---
 name: introspect
-description: Review the current session for lessons learnt and route them — project-specific ones into the local AGENTS.md, cross-project ones as proposed edits to the global instructions, and behaviour changes as recommendations to the user. Use when the user asks what was learnt, wants the session's lessons captured, or invokes /introspect.
+description: Capture this session's lessons and route each to AGENTS.md, a skill, the global instructions, or you
 argument-hint: "Optional: an area to focus on (e.g. the test setup, the API work)"
 disable-model-invocation: true
 ---
@@ -39,16 +39,21 @@ plainly rather than manufacturing lessons to fill the report.
 
 ## 2. Route by scope
 
-Three destinations. Apply the tests in order; first match wins.
+Four destinations. Apply the tests in order; first match wins.
 
 | Destination | Test | Form |
 |---|---|---|
+| Skill, command or agent | One that ran this session caused or failed to prevent the friction: a missing step, a wrong order, an unclear stop. | Proposed wording, printed only |
 | Local `AGENTS.md` | True *because of this repo* — its layout, build, fixtures, invariants, traps. Meaningless or false in another repo. | Edit, applied after approval |
 | Global instructions (`~/.claude/CLAUDE.md`) | True of how to work *anywhere* — a habit, an ordering, a tool preference. Still useful in a repo never seen before. | Proposed wording, printed only |
 | The user | The change is in *their* behaviour, not yours — guidance that arrived too late, an ambiguous request that cost a rerun, access or tooling worth setting up once. | Recommendation, printed only |
 
 When a lesson could be project or global, ask: *would I have needed this in a different repo last
 week?* If no, it is project-specific.
+
+Sources live in `~/dotfiles/agents/`: `skills/`, `command-definitions/` and `agent-definitions/`. Name
+the source file, never the generated copy in `build/`. A skill found only in `~/.claude/skills` is
+third-party and an update may overwrite edits, so recommend a workaround in your own files instead.
 
 Never write to the global instructions file. Propose the wording and let the user decide — those rules
 govern every project they have.
@@ -57,7 +62,8 @@ govern every project they have.
 
 Drop a candidate if any of these hold:
 
-- **Already recorded.** Re-read `AGENTS.md`, the project `CLAUDE.md`, and the memory directory before
+- **Already recorded.** Re-read `AGENTS.md`, the project `CLAUDE.md`, the memory directory, and the
+  source of any skill you would change before
   writing anything. If a rule already exists and was ignored anyway, the lesson is *not* "add the
   rule" — it is that the rule is unfindable or unclear. Recommend sharpening the existing wording, and
   say which line.
@@ -67,7 +73,7 @@ Drop a candidate if any of these hold:
 - **Costless.** Advice with no observed consequence in this session. Advice you cannot attach a cost to
   is advice you invented.
 
-Then cap the result at roughly **five entries across all three destinations**. If more survive, keep
+Then cap the result at roughly **five entries across all four destinations**. If more survive, keep
 the ones that cost the most time. A long list of small notes is how instruction files stop being read.
 
 ## 4. AGENTS.md edits
@@ -85,6 +91,9 @@ Terse, in this order. Omit any section that is empty rather than writing "none".
 
 **AGENTS.md** — the proposed diff, and one line per entry saying which turn in the session it came
 from.
+
+**Skills, commands and agents** — the source file, the line it changes, and the exact wording. Say what it
+would have prevented here.
 
 **Global instructions** — exact wording to paste, and the `##` section of `~/.claude/CLAUDE.md` it
 belongs under. Say what it would have prevented here.
