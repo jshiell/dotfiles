@@ -81,7 +81,9 @@ SECRET_COMMANDS = (
     "kubectl get secret/*",
 )
 # These may name a secret file: none of them shows what is in it.
-HARMLESS_COMMANDS = ("echo", "printf", "ls", "stat", "touch", "test", "[", "git rm", "git check-ignore")
+HARMLESS_COMMANDS = ("echo", "printf", "ls", "stat", "touch", "test", "[", "[[", "git rm", "git check-ignore")
+# Options that make `find` run a command or read a file.
+FIND_ACTIONS = ("-exec", "-execdir", "-ok", "-okdir", "-files0-from")
 # Words that run the rest of the line, with their options that take a value.
 WRAPPERS = {
     **{word: () for word in ("if", "then", "else", "elif", "while", "until", "do", "!", "{")},
@@ -288,13 +290,20 @@ def strip_wrappers(words):
     return words
 
 
-def normalise(words):
+def without_leading_options(words):
     """The command without its folder or the options before its subcommand."""
     name, arguments = os.path.basename(words[0]), words[1:]
     while arguments and arguments[0].startswith("-"):
         takes_value = arguments[0] in VALUE_OPTIONS.get(name, ())
         arguments = arguments[2 if takes_value else 1 :]
-    return " ".join([name, *arguments])
+    return [name, *arguments]
+
+
+def lists_names_only(words):
+    """Whether a command shows the names of files but nothing in them."""
+    if os.path.basename(words[0]) == "find":
+        return not any(word in FIND_ACTIONS for word in words)
+    return without_leading_options(words)[:2] == ["git", "ls-files"]
 
 
 def without_options(words):
@@ -318,7 +327,7 @@ def gets_kubernetes_secret(words):
 
 
 def prints_secret(words):
-    command = normalise(words)
+    command = " ".join(without_leading_options(words))
     return gets_kubernetes_secret(words) or any(matches_rule(command, rule) for rule in SECRET_COMMANDS)
 
 
@@ -411,7 +420,7 @@ def first_refusal(scripts, folders):
     return next(filter(None, (command_refusal(script, folders) for script in scripts)), None)
 
 
-def command_refusal(script, folders):
+def command_refusal(script, folders, is_whole_call=False):
     # Every folder visited so far: a `cd` may be undone, as in a subshell, so each word is checked against all.
     folders = list(folders)
     script, heredocs = extract_heredocs(script)
@@ -423,11 +432,13 @@ def command_refusal(script, folders):
         elif not quoted:
             nested.extend(substitutions(body))
     try:
-        commands = list(simple_commands(script))
+        commands = [command for command in simple_commands(script) if any(command)]
     except ValueError:
         if mentions_secret(script, folders):
             raise
         return first_refusal(nested, folders)
+    # Otherwise the names could be handed to a command that reads the files.
+    is_alone = is_whole_call and len(commands) == 1 and not nested
     for words, redirects in commands:
         words = strip_wrappers(words)
         harmless = False
@@ -441,8 +452,9 @@ def command_refusal(script, folders):
                     return reason
             if words[0] in ("cd", "pushd"):
                 folders.append(changed_folder(words, folders[-1]))
-            command = normalise(words)
+            command = " ".join(without_leading_options(words))
             harmless = any(command == h or command.startswith(h + " ") for h in HARMLESS_COMMANDS)
+            harmless = harmless or (is_alone and lists_names_only(words))
         # The first word is checked too: a quoted `;` is taken for a separator, making a file look like a command.
         named = [] if harmless else possible_files(words) + [target for operator, target in redirects if operator != "<<<"]
         named += [target for operator, target in redirects if operator in ("<", "<>")]
@@ -454,7 +466,7 @@ def command_refusal(script, folders):
 
 def refusal_reason(tool_name, tool_input, cwd):
     if tool_name in ("Bash", "Monitor"):
-        return command_refusal(tool_input.get("command") or "", [cwd])
+        return command_refusal(tool_input.get("command") or "", [cwd], is_whole_call=True)
     path = tool_input.get("file_path") or tool_input.get("path")
     if path and is_secret_path(os.path.join(cwd, os.path.expanduser(path))):
         return f"{path} holds secrets."

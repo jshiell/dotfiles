@@ -281,6 +281,30 @@ class SecretCommandTest(HookTestCase):
             )
         )
 
+    def test_listing_secret_files_by_name_is_allowed(self):
+        self.assert_commands_allowed(
+            (
+                "find . -name .env",
+                "find . -name '*.key' 2>/dev/null",
+                "git ls-files .env",
+                "[[ -f .env ]] && echo yes",
+            )
+        )
+
+    def test_listing_secret_files_for_another_command_is_refused(self):
+        self.assert_commands_refused(
+            (
+                "find . -name .env -exec cat {} +",
+                "find . -name .env | xargs cat",
+                "cat $(find . -name .env)",
+                "find . -name .env; cat .env",
+                "git ls-files .env | xargs cat",
+                "cat $(git ls-files '*.key')",
+                "[[ -f .env ]] && cat .env",
+                "git status -v .env",
+            )
+        )
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 
