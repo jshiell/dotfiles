@@ -349,6 +349,22 @@ def changed_folder(words, folder):
     return os.path.join(folder, expand_home(target))
 
 
+def without_jq_filter(arguments):
+    if any(re.match(r"-[A-Za-z]*f|--from-file", argument) for argument in arguments):
+        return arguments
+    for index, argument in enumerate(arguments):
+        if not argument.startswith("-"):
+            return arguments[:index] + arguments[index + 1 :]
+    return arguments
+
+
+def possible_files(words):
+    """The words that may name a file."""
+    if words and os.path.basename(words[0]) == "jq":
+        return without_jq_filter(words[1:])
+    return words
+
+
 def shell_script(words):
     """The script a command hands to a shell, if it does."""
     name, arguments = os.path.basename(words[0]), words[1:]
@@ -407,7 +423,7 @@ def command_refusal(script, folders):
             command = normalise(words)
             harmless = any(command == h or command.startswith(h + " ") for h in HARMLESS_COMMANDS)
         # The first word is checked too: a quoted `;` is taken for a separator, making a file look like a command.
-        named = [] if harmless else words + [target for operator, target in redirects if operator != "<<<"]
+        named = [] if harmless else possible_files(words) + [target for operator, target in redirects if operator != "<<<"]
         named += [target for operator, target in redirects if operator in ("<", "<>")]
         for word in named:
             if is_secret_word(word, folders):

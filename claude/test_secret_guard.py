@@ -254,6 +254,21 @@ class SecretCommandTest(HookTestCase):
     def test_gh_auth_status_with_t_inside_a_word_is_allowed(self):
         self.assert_commands_allowed(("gh auth status --hostname my-tools.com",))
 
+    def test_jq_filter_is_not_a_file_name(self):
+        self.assert_commands_allowed(
+            ("jq .key package.json", "jq .env package.json", "cat package.json | jq .key")
+        )
+        self.assert_commands_refused(
+            (
+                "jq . .env",
+                "jq -R '' .env",
+                "jq -f prog.jq .env",
+                "jq -nrf .env",
+                "jq -n --rawfile x .env '$x'",
+                "yq .env config.yml",
+            )
+        )
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 
