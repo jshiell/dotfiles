@@ -41,3 +41,14 @@ After merging, on each machine: pull into `~/dotfiles`, check `agents/` as the R
 | Home Assistant token stays private | Open a new terminal window, not a shell inside an old one, which would inherit the token. Run `hass-cli info`, then `env \| grep -c HASS_` | The first works and the second prints `0`, unless you export `HASS_` variables yourself | Not verified |
 | Homebrew loads first (macOS) | Run `print -l ~/dotfiles/zsh/*.zsh \| head -1` | It prints the path of `00-brew.zsh` | Not verified |
 | IntelliJ merge (macOS) | With IntelliJ already open, in a repo with a conflicted file whose name has a space, run `git mergetool --tool=intellij` | IntelliJ opens that file, git waits until you save, the result is right, and no `.orig` file is left | Not verified |
+
+## Safer installer (plan 9)
+
+After merging, on each machine: pull into `~/dotfiles` and check `agents/` as the README's Bootstrap section describes. Then do these there, in order.
+
+| Check | Steps | Expected | Status |
+| --- | --- | --- | --- |
+| The tests pass, including with macOS's older `make` and `bash` | Run `make test` | Everything passes. Stop if anything fails. It uses temporary home folders, not yours | Not verified |
+| Links before installing | Run `make status` | Look at anything not marked `ok`. `old` links are removed in the next step | Not verified |
+| Install | Run `make install` | It names any links it removes and anything it could not link | Not verified |
+| Links after installing | Run `make status` | Everything is `ok`, apart from what the last step named | Not verified |
