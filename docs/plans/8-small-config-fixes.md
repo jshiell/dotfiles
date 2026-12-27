@@ -123,3 +123,4 @@ None. The existing tests, all in `claude/`, do not mention any text changed here
 ## Deviations
 
 - "Ignore modules planted beside the generator": the test builds one file with each of the six generator lines, not only the Claude `merge.md`, so none can lose `-I` unnoticed.
+- "Pass file names with spaces to IntelliJ merges": the fault in the Problem table does not occur in practice. It was only tested in a plain shell. `git mergetool` 2.53.0 splits only at line breaks, so it already passed names with spaces whole. The change is kept so that the setting does not rely on that.
