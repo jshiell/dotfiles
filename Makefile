@@ -148,11 +148,15 @@ install: $(LINKS) ## Symlink all dotfiles into place
 
 .PHONY: uninstall
 uninstall: ## Remove all managed symlinks
-	@for link in $(LINKS); do \
-		if [ -L "$$link" ]; then \
+	@$(LINK_STATE); \
+	for link in $(LINKS); do \
+		state=$$(link_state "$$link"); \
+		if [ "$$state" = ok ] || [ "$$state" = dead ]; then \
 			echo "Removing $$link"; \
 			rm "$$link"; \
-		fi \
+		elif [ "$$state" = other ]; then \
+			echo "Leaving $$link (links to $$(readlink "$$link"))"; \
+		fi; \
 	done
 	@echo "Done."
 

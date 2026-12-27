@@ -232,6 +232,30 @@ class LinksTest(unittest.TestCase):
 
         self.assertEqual(sorted(root.rglob("*")), before)
 
+    def test_uninstall_leaves_links_to_somewhere_else(self):
+        mine = self.elsewhere / "vimrc"
+        self.write_old_file(mine)
+        missing = self.elsewhere / "missing"
+        self.link(".vimrc", mine)
+        self.link(".zshrc", missing)
+
+        lines = self.make("uninstall").splitlines()
+
+        self.assertIn(f"Leaving {self.home}/.vimrc (links to {mine})", lines)
+        self.assertIn(f"Leaving {self.home}/.zshrc (links to {missing})", lines)
+        self.assertTrue((self.home / ".vimrc").is_symlink(), "working link removed")
+        self.assertTrue((self.home / ".zshrc").is_symlink(), "broken link removed")
+
+    def test_uninstall_removes_our_links_and_leaves_real_files(self):
+        self.write_old_file(self.home / ".curlrc")
+        self.make("install")
+        (self.copy / "starship.toml").unlink()
+
+        self.make("uninstall")
+
+        left = [path for path in self.home.rglob("*") if path.is_symlink() or path.is_file()]
+        self.assertEqual(left, [self.home / ".curlrc"])
+
 
 if __name__ == "__main__":
     unittest.main()
