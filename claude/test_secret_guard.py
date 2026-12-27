@@ -185,6 +185,26 @@ class SecretCommandTest(HookTestCase):
         self.assert_commands_refused(("grep '' .env", "grep ';' .env"))
         self.assert_commands_allowed(("grep '' notes.txt", "git commit --allow-empty -m ''"))
 
+    def test_paths_around_a_colon_are_checked(self):
+        self.assert_commands_refused(
+            (
+                "git show HEAD:.env",
+                "scp host:.env /tmp",
+                "docker run -v ~/.aws:/root/.aws x",
+                "docker run --volume=.env:/x y",
+            )
+        )
+        self.assert_commands_allowed(
+            (
+                "git commit -m 'docs: ignore .env files'",
+                "git commit -m '.env: document the variables'",
+                "git commit -m '~/.npmrc: explain the token'",
+                "docker run -p 80:80 x",
+                "curl https://example.com/a",
+                "git add -- . ':!.env'",
+            )
+        )
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 

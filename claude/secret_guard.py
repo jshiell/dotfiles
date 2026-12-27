@@ -263,8 +263,11 @@ def matches_rule(command, rule):
 
 
 def is_secret_word(word, cwd):
-    """Whether an argument names a secret file, alone or as in --env-file=.env and @.env."""
-    for candidate in (word, word.partition("=")[2], word.partition("@")[2]):
+    """Whether an argument names a secret file, alone or as in --env-file=.env, @.env and HEAD:.env."""
+    pieces = (word, word.partition("=")[2], word.partition("@")[2])
+    # Text with spaces, such as a commit message, is not a list of paths.
+    around_colons = [part for piece in pieces if not re.search(r"\s", piece) for part in piece.split(":")]
+    for candidate in (*pieces, *around_colons):
         candidate = candidate.replace("${HOME}", "~").replace("$HOME", "~")
         is_prose = any(c.isspace() for c in candidate) and not candidate.startswith(("/", "~", "./"))
         if not candidate or is_prose:
