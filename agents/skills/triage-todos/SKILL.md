@@ -16,11 +16,13 @@ never commit it). Stop and ask only at the approval and the stops below.
 4. **Implement.** Worktrees live only at `<repo>/.worktrees/<slug>`, where `<repo>` is the main
    checkout's root; use that path rather than the Agent tool's worktree isolation. Add `.worktrees/` to
    `.git/info/exclude` if absent. Per approved plan, from main in `<repo>`:
-   `git worktree add .worktrees/<slug> -b todo-<slug>`. Dispatch one `implementation` agent (Sonnet)
+   `git worktree add .worktrees/<slug> -b todo-<slug>`, then move its untracked plan file to the same
+   `docs/plans/` path in the worktree and commit it there with `git -c commit.gpgsign=false commit`; a
+   new worktree holds only committed files. Dispatch one `implementation` agent (Sonnet)
    per worktree, at most 3 at a time, giving it the worktree's absolute path as its only working
    directory. Each follows `implement-plan` there, runs smoke and the tests it touched (not the full
    suite), commits with `git -c commit.gpgsign=false commit`, and reports a 3-line summary.
-5. **Audit.** Run `/audit-commits` per branch. Fix findings test-first on that branch; two rounds,
+5. **Audit.** Run `/audit-commits` per branch, giving it the plan's absolute path in that worktree. Fix findings test-first on that branch; two rounds,
    then drop the branch.
 6. **Merge, one branch at a time,** smallest first: rebase onto main, run the full gate (the `verify`
    skill), sign the branch's commits, then `git merge --ff-only`, `git worktree remove
