@@ -27,7 +27,7 @@
 [mergetool]
 	keepBackup = false
 [mergetool "intellij"]
-    cmd = '/Applications/IntelliJ IDEA.app/Contents/macOS/idea' merge "$LOCAL" "$REMOTE" "$BASE" "$MERGED"
+    cmd = '/Applications/IntelliJ IDEA.app/Contents/MacOS/idea' merge \"$LOCAL\" \"$REMOTE\" \"$BASE\" \"$MERGED\"
     trustExitCode = true
 [delta]
 	navigate = true

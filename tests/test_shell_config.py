@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -98,6 +99,19 @@ class GitConfigTest(unittest.TestCase):
 
     def test_merges_leave_no_backup_files(self):
         self.assertEqual(git_setting("mergetool.keepBackup"), "false")
+
+    def test_intellij_gets_file_names_with_spaces_whole(self):
+        # Swap out whatever program is named, so this never opens the real one.
+        command, swaps = re.subn(r"'[^']*'", "print_arguments", git_setting("mergetool.intellij.cmd"), count=1)
+        self.assertEqual(swaps, 1)
+        self.assertTrue(command.startswith("print_arguments "), command)
+
+        script = "print_arguments() { printf '%s\\n' \"$@\"; }\n" + command
+        files = {"LOCAL": "my local", "REMOTE": "remote", "BASE": "base", "MERGED": "my merged"}
+        result = subprocess.run(
+            ["sh", "-c", script], env={"PATH": os.defpath, **files}, capture_output=True, text=True, check=True,
+        )
+        self.assertEqual(result.stdout.splitlines(), ["merge", "my local", "remote", "base", "my merged"])
 
 
 if __name__ == "__main__":
