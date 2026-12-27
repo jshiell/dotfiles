@@ -197,15 +197,15 @@ $(CLAUDE_AGENT_DIR):
 # Generate the platform-specific agent file from its templated source.
 $(DOTFILES)/agents/build/claude-agents/%.md: $(DOTFILES)/agents/agent-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
 	@mkdir -p $(DOTFILES)/agents/build/claude-agents
-	python3 $(DOTFILES)/agents/scripts/generate-definition.py --target claude $< $@
+	python3 -I $(DOTFILES)/agents/scripts/generate-definition.py --target claude $< $@
 
 $(DOTFILES)/agents/build/opencode-agents/%.md: $(DOTFILES)/agents/agent-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
 	@mkdir -p $(DOTFILES)/agents/build/opencode-agents
-	python3 $(DOTFILES)/agents/scripts/generate-definition.py --target opencode $< $@
+	python3 -I $(DOTFILES)/agents/scripts/generate-definition.py --target opencode $< $@
 
 $(DOTFILES)/agents/build/codex-agents/%.toml: $(DOTFILES)/agents/agent-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
 	@mkdir -p $(DOTFILES)/agents/build/codex-agents
-	python3 $(DOTFILES)/agents/scripts/generate-definition.py --target codex $< $@
+	python3 -I $(DOTFILES)/agents/scripts/generate-definition.py --target codex $< $@
 
 $(CLAUDE_AGENT_DIR)/%: $(DOTFILES)/agents/build/claude-agents/% | $(CLAUDE_AGENT_DIR)
 	ln -sfn $(DOTFILES)/agents/build/claude-agents/$* $@
@@ -228,15 +228,15 @@ $(CODEX_AGENT_DIR)/%: $(DOTFILES)/agents/build/codex-agents/% | $(CODEX_AGENT_DI
 # Generate the platform-specific command file from its templated source.
 $(DOTFILES)/agents/build/claude-commands/%.md: $(DOTFILES)/agents/command-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
 	@mkdir -p $(DOTFILES)/agents/build/claude-commands
-	python3 $(DOTFILES)/agents/scripts/generate-definition.py --target claude $< $@
+	python3 -I $(DOTFILES)/agents/scripts/generate-definition.py --target claude $< $@
 
 $(DOTFILES)/agents/build/opencode-commands/%.md: $(DOTFILES)/agents/command-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
 	@mkdir -p $(DOTFILES)/agents/build/opencode-commands
-	python3 $(DOTFILES)/agents/scripts/generate-definition.py --target opencode $< $@
+	python3 -I $(DOTFILES)/agents/scripts/generate-definition.py --target opencode $< $@
 
 $(DOTFILES)/agents/build/codex-commands/%.md: $(DOTFILES)/agents/command-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
 	@mkdir -p $(DOTFILES)/agents/build/codex-commands
-	python3 $(DOTFILES)/agents/scripts/generate-definition.py --target codex $< $@
+	python3 -I $(DOTFILES)/agents/scripts/generate-definition.py --target codex $< $@
 
 $(CLAUDE_COMMAND_DIR):
 	mkdir -p $@

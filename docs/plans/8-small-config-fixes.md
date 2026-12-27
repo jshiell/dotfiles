@@ -121,3 +121,5 @@ After merging, pull into `~/dotfiles`, check `agents/` as the README describes, 
 None. The existing tests, all in `claude/`, do not mention any text changed here.
 
 ## Deviations
+
+- "Ignore modules planted beside the generator": the test builds one file with each of the six generator lines, not only the Claude `merge.md`, so none can lose `-I` unnoticed.
