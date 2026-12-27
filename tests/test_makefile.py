@@ -266,6 +266,30 @@ class LinksTest(unittest.TestCase):
                 self.assertFalse(os.path.lexists(self.home / name), "still there")
                 self.assertIn(f"Removing {self.home / name} (no longer in this repo)", lines)
 
+    def test_status_shows_links_to_somewhere_else(self):
+        mine = self.elsewhere / "vimrc"
+        self.write_old_file(mine)
+        missing = self.elsewhere / "missing"
+        self.link(".vimrc", mine)
+        self.link(".zshrc", missing)
+
+        lines = self.make("status").splitlines()
+
+        self.assertIn(f"other {self.home}/.vimrc -> {mine}", lines)
+        self.assertIn(f"other {self.home}/.zshrc -> {missing} (target missing)", lines)
+
+    def test_status_shows_our_links_and_real_files(self):
+        self.write_old_file(self.home / ".curlrc")
+        self.link(".vimrc", self.copy / "vim/vimrc")
+        self.link(".zshrc", self.copy / "missing")
+
+        lines = self.make("status").splitlines()
+
+        self.assertIn(f"  ok  {self.home}/.vimrc -> {self.copy}/vim/vimrc", lines)
+        self.assertIn(f"dead  {self.home}/.zshrc -> {self.copy}/missing (target missing)", lines)
+        self.assertIn(f" err  {self.home}/.curlrc (exists but is not a symlink)", lines)
+        self.assertIn(f"miss  {self.home}/.gitconfig", lines)
+
     def test_uninstall_keeps_things_that_are_not_ours(self):
         kept = self.add_things_that_are_not_ours()
 
