@@ -219,6 +219,23 @@ class SecretCommandTest(HookTestCase):
         )
         self.assert_commands_allowed(("git --no-pager log", "aws --profile x configure get region"))
 
+    def test_kubectl_get_is_checked_for_secrets_anywhere(self):
+        self.assert_commands_refused(
+            (
+                "kubectl get -n prod secret db",
+                "kubectl get -o yaml secret/db",
+                "kubectl get pods,secrets",
+                "kubectl get secrets,pods",
+                "kubectl get secrets/db -o yaml",
+                "kubectl get pod/web secret/db -o yaml",
+                "kubectl get --sort-by .metadata.name secrets -o yaml",
+                "kubectl -v 6 get secret db",
+            )
+        )
+        self.assert_commands_allowed(
+            ("kubectl get pods -n prod", "kubectl get pods -n secrets", "kubectl get pods -l app=secret")
+        )
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 

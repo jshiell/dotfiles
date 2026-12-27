@@ -288,6 +288,31 @@ def normalise(words):
     return " ".join([name, *arguments])
 
 
+def without_options(words):
+    """The arguments that are neither an option nor an option's value."""
+    value_options = VALUE_OPTIONS.get(os.path.basename(words[0]), ())
+    kept, arguments = [], iter(words[1:])
+    for argument in arguments:
+        if not argument.startswith("-"):
+            kept.append(argument)
+        elif argument in value_options:
+            next(arguments, None)
+    return kept
+
+
+def gets_kubernetes_secret(words):
+    arguments = without_options(words)
+    if os.path.basename(words[0]) != "kubectl" or "get" not in arguments:
+        return False
+    resources = ",".join(arguments[arguments.index("get") + 1 :]).split(",")
+    return any(re.split("[/.]", resource)[0] in ("secret", "secrets") for resource in resources)
+
+
+def prints_secret(words):
+    command = normalise(words)
+    return gets_kubernetes_secret(words) or any(matches_rule(command, rule) for rule in SECRET_COMMANDS)
+
+
 def matches_rule(command, rule):
     # As in the deny rules, a trailing " *" also matches no arguments.
     return fnmatch.fnmatchcase(command, rule) or (rule.endswith(" *") and command == rule[:-2])
@@ -355,14 +380,14 @@ def command_refusal(script, cwd):
         words = strip_wrappers(words)
         harmless = False
         if words:
-            command = normalise(words)
-            if any(matches_rule(command, rule) for rule in SECRET_COMMANDS):
+            if prints_secret(words):
                 return f"`{os.path.basename(words[0])}` here would print secrets."
             inner = shell_script(words)
             if inner:
                 reason = command_refusal(inner, cwd)
                 if reason:
                     return reason
+            command = normalise(words)
             harmless = any(command == h or command.startswith(h + " ") for h in HARMLESS_COMMANDS)
         # The first word is checked too: a quoted `;` is taken for a separator, making a file look like a command.
         named = [] if harmless else words + [target for operator, target in redirects if operator != "<<<"]
