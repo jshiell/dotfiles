@@ -194,6 +194,17 @@ $(HOME)/.codex/AGENTS.md: | $(HOME)/.codex
 $(CLAUDE_AGENT_DIR):
 	mkdir -p $@
 
+# Generated files are newer than most of what they could replace, so make runs these link rules even
+# when something is already there. Only a missing file, a broken link or a link into this repo is ours
+# to replace. The generated file must stay a normal prerequisite, so that make keeps it up to date.
+# macOS has Make 3.81, which does not accept "define NAME =".
+define LINK_GENERATED
+@if [ ! -e "$@" ] || case "$$(readlink "$@")" in */../*) false ;; "$(DOTFILES)"/*) true ;; *) false ;; esac; then \
+	echo "ln -sfn $< $@"; \
+	ln -sfn "$<" "$@"; \
+fi
+endef
+
 # Generate the platform-specific agent file from its templated source.
 $(DOTFILES)/agents/build/claude-agents/%.md: $(DOTFILES)/agents/agent-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
 	@mkdir -p $(DOTFILES)/agents/build/claude-agents
@@ -208,13 +219,13 @@ $(DOTFILES)/agents/build/codex-agents/%.toml: $(DOTFILES)/agents/agent-definitio
 	python3 -I $(DOTFILES)/agents/scripts/generate-definition.py --target codex $< $@
 
 $(CLAUDE_AGENT_DIR)/%: $(DOTFILES)/agents/build/claude-agents/% | $(CLAUDE_AGENT_DIR)
-	ln -sfn $(DOTFILES)/agents/build/claude-agents/$* $@
+	$(LINK_GENERATED)
 
 $(OPENCODE_AGENT_DIR): | $(HOME)/.config/opencode
 	mkdir -p $@
 
 $(OPENCODE_AGENT_DIR)/%: $(DOTFILES)/agents/build/opencode-agents/% | $(OPENCODE_AGENT_DIR) $(HOME)/.config/opencode/agent-memory
-	ln -sfn $(DOTFILES)/agents/build/opencode-agents/$* $@
+	$(LINK_GENERATED)
 
 $(HOME)/.config/opencode/agent-memory: | $(HOME)/.config/opencode
 	mkdir -p $@
@@ -223,7 +234,7 @@ $(CODEX_AGENT_DIR): | $(HOME)/.codex
 	mkdir -p $@
 
 $(CODEX_AGENT_DIR)/%: $(DOTFILES)/agents/build/codex-agents/% | $(CODEX_AGENT_DIR)
-	ln -sfn $(DOTFILES)/agents/build/codex-agents/$* $@
+	$(LINK_GENERATED)
 
 # Generate the platform-specific command file from its templated source.
 $(DOTFILES)/agents/build/claude-commands/%.md: $(DOTFILES)/agents/command-definitions/%.md $(DOTFILES)/agents/scripts/generate-definition.py
@@ -242,19 +253,19 @@ $(CLAUDE_COMMAND_DIR):
 	mkdir -p $@
 
 $(CLAUDE_COMMAND_DIR)/%: $(DOTFILES)/agents/build/claude-commands/% | $(CLAUDE_COMMAND_DIR)
-	ln -sfn $(DOTFILES)/agents/build/claude-commands/$* $@
+	$(LINK_GENERATED)
 
 $(OPENCODE_COMMAND_DIR): | $(HOME)/.config/opencode
 	mkdir -p $@
 
 $(OPENCODE_COMMAND_DIR)/%: $(DOTFILES)/agents/build/opencode-commands/% | $(OPENCODE_COMMAND_DIR)
-	ln -sfn $(DOTFILES)/agents/build/opencode-commands/$* $@
+	$(LINK_GENERATED)
 
 $(CODEX_COMMAND_DIR): | $(HOME)/.codex
 	mkdir -p $@
 
 $(CODEX_COMMAND_DIR)/%: $(DOTFILES)/agents/build/codex-commands/% | $(CODEX_COMMAND_DIR)
-	ln -sfn $(DOTFILES)/agents/build/codex-commands/$* $@
+	$(LINK_GENERATED)
 
 $(CLAUDE_SKILL_DIR):
 	mkdir -p $@
