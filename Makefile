@@ -110,6 +110,7 @@ status: ## Show the state of each managed symlink
 .PHONY: test
 test: ## Run the tests
 	python3 -m unittest discover -s claude
+	python3 -m unittest discover -s tests
 
 .PHONY: help
 help: ## Show this help
