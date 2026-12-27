@@ -269,6 +269,18 @@ class SecretCommandTest(HookTestCase):
             )
         )
 
+    def test_inline_code_is_not_a_file_name(self):
+        self.assert_commands_allowed(("node -e 'x.key'", "python3 -c 'a.key'"))
+        self.assert_commands_refused(
+            (
+                "node -e 'x.key' .env",
+                "python3 app.py -c .env",
+                "node server.js -p server.key",
+                "ruby tool.rb -e .env",
+                "perl -pe 's/a/b/' .env",
+            )
+        )
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 

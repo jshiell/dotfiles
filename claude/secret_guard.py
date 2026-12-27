@@ -128,6 +128,14 @@ VALUE_OPTIONS = {
     ),
     "kubectl": ("-n", "--namespace", "--context", "--cluster", "--user", "-l", "--selector", "-o", "--output"),
 }
+# The option whose value is code to run.
+INLINE_CODE = {
+    "node": r"-p?e|-p|--eval|--print",
+    "python": r"-c",
+    "python3": r"-c",
+    "ruby": r"-[a-z]*e",
+    "perl": r"-[a-z]*[eE]",
+}
 SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
 ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
 REDIRECT = re.compile(r"<<<|<>|<&|<|>>|>&|>\||>|&>>|&>")
@@ -358,10 +366,23 @@ def without_jq_filter(arguments):
     return arguments
 
 
+def without_inline_code(arguments, code_option):
+    for index, argument in enumerate(arguments):
+        if not argument.startswith("-"):
+            # A script's own options start here.
+            return arguments
+        if re.fullmatch(code_option, argument):
+            return arguments[: index + 1] + arguments[index + 2 :]
+    return arguments
+
+
 def possible_files(words):
     """The words that may name a file."""
-    if words and os.path.basename(words[0]) == "jq":
+    name = os.path.basename(words[0]) if words else ""
+    if name == "jq":
         return without_jq_filter(words[1:])
+    if name in INLINE_CODE:
+        return without_inline_code(words[1:], INLINE_CODE[name])
     return words
 
 
