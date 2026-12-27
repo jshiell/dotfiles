@@ -251,6 +251,9 @@ class SecretCommandTest(HookTestCase):
         )
         self.assert_commands_allowed(("cd /work && ls", "cd - && ls", "cd ~ && cat .zshrc"))
 
+    def test_gh_auth_status_with_t_inside_a_word_is_allowed(self):
+        self.assert_commands_allowed(("gh auth status --hostname my-tools.com",))
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 
