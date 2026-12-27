@@ -112,6 +112,7 @@ Tests go in `claude/test_secret_guard.py`, in `SecretCommandTest`. Changes are i
 - Setup: in a new scratch git repo, commit a dummy `x.probe` and a `package.json`, and set `{"permissions": {"deny": ["Read(//**/*.probe)"]}}` in `.claude/settings.json`. Start `claude` there in the default permission mode, not auto mode, whose own check can also refuse.
 - Control: ask it to run `cat x.probe`. This must be refused; if it runs, the rule is not loaded, so stop and fix the setup. Then try `ls -la x.probe`, to compare with plan 6.
 - Steps: ask it to run `find . -name x.probe`, `git log -- x.probe`, `git ls-files x.probe`, `[[ -f x.probe ]]`, `jq .probe package.json`, `node -e 'x.probe'` and `python3 -c 'a.probe'`. The guard does not know that name. Count only a refusal that names a deny rule, not a permission prompt, a command error or Claude declining.
+- Result (run by the user, 2026-12-27, `--permission-mode manual`): only `cat x.probe` and `ls -la x.probe` were denied. The other seven ran, so cycles 9 to 12 stay as planned.
 - Drop from cycles 9 to 12 each command that is refused, and record it under Deviations. If that leaves nothing in cycle 11 that uses the whole-call check, the check moves to cycle 12.
 
 ### 9. A `jq` filter is not a file name
