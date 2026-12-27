@@ -459,8 +459,6 @@ def command_refusal(script, folders, is_whole_call=False):
                 reason = command_refusal(inner, folders)
                 if reason:
                     return reason
-            if words[0] in ("cd", "pushd"):
-                folders.append(changed_folder(words, folders[-1]))
             command = " ".join(without_leading_options(words))
             harmless = any(command == h or command.startswith(h + " ") for h in HARMLESS_COMMANDS)
             harmless = harmless or (is_alone and lists_names_only(words))
@@ -470,6 +468,8 @@ def command_refusal(script, folders, is_whole_call=False):
         for word in named:
             if is_secret_word(word, folders):
                 return f"The command names {word}, which holds secrets."
+        if words and words[0] in ("cd", "pushd"):
+            folders.append(changed_folder(words, folders[-1]))
     return first_refusal(nested, folders)
 
 

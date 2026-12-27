@@ -319,6 +319,10 @@ class SecretCommandTest(HookTestCase):
             ("git log -p -- .env", "git log -s -p -- .env", "git log -U3 -- .env", "git diff .env")
         )
 
+    def test_cd_into_a_secret_folder_is_refused_by_name(self):
+        reason = self.assert_refused("Bash", command="cd ~/.aws && ls")
+        self.assertIn("The command names ~/.aws,", reason)
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 
