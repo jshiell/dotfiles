@@ -256,6 +256,25 @@ class LinksTest(unittest.TestCase):
         left = [path for path in self.home.rglob("*") if path.is_symlink() or path.is_file()]
         self.assertEqual(left, [self.home / ".curlrc"])
 
+    def test_uninstall_removes_links_to_deleted_files(self):
+        stale = self.install_then_delete_sources()
+
+        lines = self.make("uninstall").splitlines()
+
+        for name in stale:
+            with self.subTest(name=name):
+                self.assertFalse(os.path.lexists(self.home / name), "still there")
+                self.assertIn(f"Removing {self.home / name} (no longer in this repo)", lines)
+
+    def test_uninstall_keeps_things_that_are_not_ours(self):
+        kept = self.add_things_that_are_not_ours()
+
+        self.make("uninstall")
+
+        for name in kept:
+            with self.subTest(name=name):
+                self.assertTrue(os.path.lexists(self.home / name), "removed")
+
 
 if __name__ == "__main__":
     unittest.main()

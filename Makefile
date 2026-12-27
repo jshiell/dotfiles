@@ -158,6 +158,7 @@ uninstall: ## Remove all managed symlinks
 			echo "Leaving $$link (links to $$(readlink "$$link"))"; \
 		fi; \
 	done
+	@$(REMOVE_STALE_LINKS)
 	@echo "Done."
 
 .PHONY: status
