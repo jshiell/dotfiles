@@ -136,13 +136,13 @@ VALUE_OPTIONS = {
     ),
     "kubectl": ("-n", "--namespace", "--context", "--cluster", "--user", "-l", "--selector", "-o", "--output"),
 }
-# The option whose value is code to run.
+# The option whose value is code to run, alone or after letters that take no value, as in -ne.
 INLINE_CODE = {
     "node": r"-p?e|-p|--eval|--print",
     "python": r"-c",
     "python3": r"-c",
-    "ruby": r"-[a-z]*e",
-    "perl": r"-[a-z]*[eE]",
+    "ruby": r"-[aclnpsw]*e",
+    "perl": r"-[aclnpsw]*[eE]",
 }
 SHELLS = ("sh", "bash", "zsh", "dash", "ksh")
 ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")

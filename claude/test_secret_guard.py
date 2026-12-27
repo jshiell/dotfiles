@@ -323,6 +323,10 @@ class SecretCommandTest(HookTestCase):
         reason = self.assert_refused("Bash", command="cd ~/.aws && ls")
         self.assertIn("The command names ~/.aws,", reason)
 
+    def test_only_a_code_option_marks_inline_code(self):
+        self.assert_commands_allowed(("ruby -ne 'x.key'", "perl -lane 'x.key'", "perl -E 'x.key'"))
+        self.assert_commands_refused(("ruby -rdate .env", "ruby -ie .env", "perl -ie .env"))
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 
