@@ -150,7 +150,10 @@ Tests go in `claude/test_secret_guard.py`, in `SecretCommandTest`. Changes are i
 - A script quoted for another machine or container is taken for prose, so `ssh host 'cat .env'` and `docker exec web sh -c 'cat .env'` are allowed, as today.
 - `ls .env | xargs cat` is allowed, as today.
 - A quoted `#` on a continued line stops the join, so a secret command split across that break can be missed, as today.
-- `*.key)` on its own line in a `case` is newly refused (cycle 2). Rare.
+- Some harmless commands are newly refused. All are rare:
+  - `*.key)` on its own line in a `case` (cycle 2).
+  - `git commit -m docs:.env`, a message with a colon and no spaces (cycle 3).
+  - `kubectl get ns secrets`, where a resource is itself called `secret` or `secrets`, and `kubectl exec r -- redis-cli get secret`, where `get` belongs to another command (cycle 5).
 
 ## Acceptance (user)
 
