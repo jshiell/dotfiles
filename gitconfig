@@ -22,7 +22,7 @@
 	diffFilter = delta --color-only
 [diff]
 	colorMoved = default
-[mergetool]
+[merge]
 	conflictstyle = diff3
 [mergetool "intellij"]
     cmd = '/Applications/IntelliJ IDEA.app/Contents/macOS/idea' merge "$LOCAL" "$REMOTE" "$BASE" "$MERGED"

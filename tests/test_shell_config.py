@@ -85,5 +85,17 @@ class LoadOrderTest(unittest.TestCase):
         self.assertEqual(first_files, [f"{locale} {homebrew[0]}" for locale in locales])
 
 
+def git_setting(name):
+    result = subprocess.run(
+        ["git", "config", "-f", str(REPO / "gitconfig"), "--get", name], capture_output=True, text=True,
+    )
+    return result.stdout.rstrip("\n")
+
+
+class GitConfigTest(unittest.TestCase):
+    def test_conflicts_show_the_original_text(self):
+        self.assertEqual(git_setting("merge.conflictStyle"), "diff3")
+
+
 if __name__ == "__main__":
     unittest.main()
