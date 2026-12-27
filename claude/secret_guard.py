@@ -318,22 +318,34 @@ def matches_rule(command, rule):
     return fnmatch.fnmatchcase(command, rule) or (rule.endswith(" *") and command == rule[:-2])
 
 
-def is_secret_word(word, cwd):
+def expand_home(word):
+    return os.path.expanduser(word.replace("${HOME}", "~").replace("$HOME", "~"))
+
+
+def is_secret_word(word, folders):
     """Whether an argument names a secret file, alone or as in --env-file=.env, @.env and HEAD:.env."""
     pieces = (word, word.partition("=")[2], word.partition("@")[2])
     # Text with spaces, such as a commit message, is not a list of paths.
     around_colons = [part for piece in pieces if not re.search(r"\s", piece) for part in piece.split(":")]
     for candidate in (*pieces, *around_colons):
-        candidate = candidate.replace("${HOME}", "~").replace("$HOME", "~")
+        candidate = expand_home(candidate)
         is_prose = any(c.isspace() for c in candidate) and not candidate.startswith(("/", "~", "./"))
         if not candidate or is_prose:
             continue
         if any(c in candidate for c in "*?[{"):
             if is_secret_glob(candidate):
                 return True
-        elif is_secret_path(os.path.join(cwd, os.path.expanduser(candidate))):
+        elif any(is_secret_path(os.path.join(folder, candidate)) for folder in folders):
             return True
     return False
+
+
+def changed_folder(words, folder):
+    """Where `cd` or `pushd` leads from a folder."""
+    if len(words) == 1:
+        return expand_home("~")
+    target = next((word for word in words[1:] if not word.startswith("-")), "")
+    return os.path.join(folder, expand_home(target))
 
 
 def shell_script(words):
@@ -348,16 +360,22 @@ def shell_script(words):
     return None
 
 
-def mentions_secret(script, cwd):
+def mentions_secret(script, folders):
     """A rough check for a script that cannot be parsed."""
     words = [word for word in re.split(r"""[\s'"`;&|()<>]+""", script) if word]
     names = {os.path.basename(word) for word in words}
     return any(
         all(part in names for part in rule.split() if "*" not in part) for rule in SECRET_COMMANDS
-    ) or any(is_secret_word(word, cwd) for word in words)
+    ) or any(is_secret_word(word, folders) for word in words)
 
 
-def command_refusal(script, cwd):
+def first_refusal(scripts, folders):
+    return next(filter(None, (command_refusal(script, folders) for script in scripts)), None)
+
+
+def command_refusal(script, folders):
+    # Every folder visited so far: a `cd` may be undone, as in a subshell, so each word is checked against all.
+    folders = list(folders)
     script, heredocs = extract_heredocs(script)
     script = join_continued_lines(script)
     nested = list(substitutions(script))
@@ -366,16 +384,12 @@ def command_refusal(script, cwd):
             nested.append(body)
         elif not quoted:
             nested.extend(substitutions(body))
-    for inner in nested:
-        reason = command_refusal(inner, cwd)
-        if reason:
-            return reason
     try:
         commands = list(simple_commands(script))
     except ValueError:
-        if mentions_secret(script, cwd):
+        if mentions_secret(script, folders):
             raise
-        return None
+        return first_refusal(nested, folders)
     for words, redirects in commands:
         words = strip_wrappers(words)
         harmless = False
@@ -384,23 +398,25 @@ def command_refusal(script, cwd):
                 return f"`{os.path.basename(words[0])}` here would print secrets."
             inner = shell_script(words)
             if inner:
-                reason = command_refusal(inner, cwd)
+                reason = command_refusal(inner, folders)
                 if reason:
                     return reason
+            if words[0] in ("cd", "pushd"):
+                folders.append(changed_folder(words, folders[-1]))
             command = normalise(words)
             harmless = any(command == h or command.startswith(h + " ") for h in HARMLESS_COMMANDS)
         # The first word is checked too: a quoted `;` is taken for a separator, making a file look like a command.
         named = [] if harmless else words + [target for operator, target in redirects if operator != "<<<"]
         named += [target for operator, target in redirects if operator in ("<", "<>")]
         for word in named:
-            if is_secret_word(word, cwd):
+            if is_secret_word(word, folders):
                 return f"The command names {word}, which holds secrets."
-    return None
+    return first_refusal(nested, folders)
 
 
 def refusal_reason(tool_name, tool_input, cwd):
     if tool_name in ("Bash", "Monitor"):
-        return command_refusal(tool_input.get("command") or "", cwd)
+        return command_refusal(tool_input.get("command") or "", [cwd])
     path = tool_input.get("file_path") or tool_input.get("path")
     if path and is_secret_path(os.path.join(cwd, os.path.expanduser(path))):
         return f"{path} holds secrets."

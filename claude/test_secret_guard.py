@@ -236,6 +236,21 @@ class SecretCommandTest(HookTestCase):
             ("kubectl get pods -n prod", "kubectl get pods -n secrets", "kubectl get pods -l app=secret")
         )
 
+    def test_cd_is_followed(self):
+        self.assert_commands_refused(
+            (
+                "cd ~ && cat .netrc",
+                "cd $HOME; cat .netrc",
+                "cd && cat .netrc",
+                "cd ~/.config/gh && cat hosts.yml",
+                "cd ~ && echo $(cat .netrc)",
+                "cd ~ && (cd /tmp); cat .netrc",
+                "cd ~ && (cd /tmp); sh -c 'cat .netrc'",
+                "cd ~/.aws && cat credentials",
+            )
+        )
+        self.assert_commands_allowed(("cd /work && ls", "cd - && ls", "cd ~ && cat .zshrc"))
+
     def test_monitor_command_is_checked(self):
         self.assert_refused("Monitor", command="op read x")
 
