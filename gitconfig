@@ -24,10 +24,11 @@
 	colorMoved = default
 [merge]
 	conflictstyle = diff3
+[mergetool]
+	keepBackup = false
 [mergetool "intellij"]
     cmd = '/Applications/IntelliJ IDEA.app/Contents/macOS/idea' merge "$LOCAL" "$REMOTE" "$BASE" "$MERGED"
     trustExitCode = true
-    keepBackup = false
 [delta]
 	navigate = true
 	side-by-side = true

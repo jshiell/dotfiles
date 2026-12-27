@@ -96,6 +96,9 @@ class GitConfigTest(unittest.TestCase):
     def test_conflicts_show_the_original_text(self):
         self.assertEqual(git_setting("merge.conflictStyle"), "diff3")
 
+    def test_merges_leave_no_backup_files(self):
+        self.assertEqual(git_setting("mergetool.keepBackup"), "false")
+
 
 if __name__ == "__main__":
     unittest.main()
