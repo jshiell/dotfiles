@@ -31,3 +31,13 @@ git log --all --full-history -- .env
 git log --diff-filter=A -- .env
 git --no-pager log -- .env
 ```
+
+## Small config fixes (plan 8)
+
+After merging, on each machine: pull into `~/dotfiles`, check `agents/` as the README's Bootstrap section describes, and run `make install`.
+
+| Check | Steps | Expected | Status |
+| --- | --- | --- | --- |
+| Home Assistant token stays private | Open a new terminal window, not a shell inside an old one, which would inherit the token. Run `hass-cli info`, then `env \| grep -c HASS_` | The first works and the second prints `0`, unless you export `HASS_` variables yourself | Not verified |
+| Homebrew loads first (macOS) | Run `print -l ~/dotfiles/zsh/*.zsh \| head -1` | It prints the path of `00-brew.zsh` | Not verified |
+| IntelliJ merge (macOS) | With IntelliJ already open, in a repo with a conflicted file whose name has a space, run `git mergetool --tool=intellij` | IntelliJ opens that file, git waits until you save, the result is right, and no `.orig` file is left | Not verified |
