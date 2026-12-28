@@ -48,7 +48,7 @@ After merging, on each machine: pull into `~/dotfiles` and check `agents/` as th
 
 | Check | Steps | Expected | Status |
 | --- | --- | --- | --- |
-| The tests pass, including with macOS's older `make` and `bash` | Run `make test` | Everything passes. Stop if anything fails. It uses temporary home folders, not yours | Not verified |
-| Links before installing | Run `make status` | Look at anything not marked `ok`. `old` links are removed in the next step | Not verified |
-| Install | Run `make install` | It names any links it removes and anything it could not link | Not verified |
-| Links after installing | Run `make status` | Everything is `ok`, apart from what the last step named | Not verified |
+| The tests pass, including with macOS's older `make` and `bash` | Run `make test` | Everything passes. Stop if anything fails. It uses temporary home folders, not yours | Linux (`teethingproblems`): verified 2026-12-27, all 69 tests passed (41 + 28). macOS: not verified |
+| Links before installing | Run `make status` | Look at anything not marked `ok`. `old` links are removed in the next step | Linux (`teethingproblems`): verified 2026-12-27, every link `ok`. macOS: not verified |
+| Install | Run `make install` | It names any links it removes and anything it could not link | Linux (`teethingproblems`): verified 2026-12-27, printed only `Done.`, a repeat install with nothing to remove. macOS: not verified |
+| Links after installing | Run `make status` | Everything is `ok`, apart from what the last step named | Linux (`teethingproblems`): verified 2026-12-27, every link `ok`. macOS: not verified |
